@@ -6,6 +6,7 @@
  ******************************************************************************/
 package ardash.lato.screens;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Interpolation;
@@ -16,10 +17,13 @@ import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.actions.TemporalAction;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
+import com.badlogic.gdx.scenes.scene2d.ui.Label.LabelStyle;
+import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.utils.Align;
 
 import ardash.gdx.scenes.scene2d.ui.ShadowLabel;
+import ardash.gdx.scenes.scene3d.Group3D;
 import ardash.lato.A;
 import ardash.lato.A.ARAsset;
 
@@ -344,5 +348,58 @@ class GameFx {
 			gs.guiStage.addActor(motes);
 			motes.toBack(); // behind all HUD text/overlays
 		}
+	}
+
+	private final Vector3 shade = new Vector3();
+
+	/** (P9) Put the shadow on the snow below the rider, fainter the higher they are. Was GameScreen.shadowUnderRider. */
+	void shadowUnderRider(ardash.lato.ui.WorldOverlay world) {
+		final float x = gs.performer.getX() + gs.performer.getWidth() * 0.5f;
+		final float ground = gs.waveDrawer.getHeightAt(x), above = gs.performer.getY() - ground;
+		final float alpha = 0.34f * MathUtils.clamp(1f - above / 8f, 0f, 1f);
+		if (above < -1f || alpha <= 0f) {
+			world.shadow(0f, 0f, 0f, 0f);
+			return;
+		}
+		final float right = gs.stage3d.getViewport().project(shade.set(x + 1f, ground, 0f)).x;
+		gs.stage3d.getViewport().project(shade.set(x, ground, 0f));
+		world.shadow(shade.x, shade.y, Math.abs(right - shade.x) * 1.8f, alpha);
+	}
+
+	/** (P9) Debug HUD overlay — only built when GameManager.DEBUG_GUI. Was GameScreen.addDebugInfoView. */
+	void addDebugInfoView() {
+		final LabelStyle lblStyle = A.LabelStyleAsset.DISTANCE_LABEL.style;
+		Label fps = new ShadowLabel("fps", lblStyle) {
+			@Override
+			public void act(float delta) {
+				super.act(delta);
+				final int countTSections = gs.gm.tm.getSections().size();
+				final int countTSegments = gs.waveDrawer.getTSLSize();
+
+				String lblText = "fps: " + Gdx.graphics.getFramesPerSecond();
+				lblText += "\nactors: " + gs.stage3d.getRoot().getChildren().size;
+				lblText += String.format("\nworld : B %s C %s PC %s", gs.stage3d.world.getBodyCount(), gs.stage3d.world.getContactCount(), gs.performer.currentContacts);
+				lblText += String.format("\nposition: %.2f %.2f", gs.performer.getX(), gs.performer.getY());
+				lblText += String.format("\nspeed: %.2f %.2f%%", gs.performer.getSpeed(), gs.performer.getSpeedPercentage() * 100f);
+				lblText += "\nt-sections: " + countTSections + " t-segments: " + countTSegments;
+				lblText += String.format("\nculling : drawn %s of %s", Group3D.draw2Count, Group3D.draw1Count);
+				lblText += String.format("\ntime of day: %.2f %s %s fogginess: %.4f",
+						gs.weather.currentTOD(), gs.weather.getCurrentColorSchema(), gs.weather.getCurrentPrecip(), gs.weather.getCurrentFog());
+				setText(lblText);
+			}
+		};
+		Table mainTable = new Table();
+		gs.guiStage.addActor(mainTable);
+		mainTable.setFillParent(true);
+		mainTable.row().colspan(3).expandX().fillX();
+		mainTable.add(fps);
+		mainTable.row().expandY();
+		mainTable.add();
+		mainTable.row();
+
+		Image pause = new Image(A.getTextureRegion(ARAsset.PAUSE));
+		pause.setColor(Color.WHITE.cpy());
+		pause.getColor().a = .8f;
+		mainTable.add(pause).height(40f).width(40f).left();
 	}
 }

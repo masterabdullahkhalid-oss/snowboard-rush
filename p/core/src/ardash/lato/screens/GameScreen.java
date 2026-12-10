@@ -507,7 +507,7 @@ public class GameScreen implements Screen {
 		guiStage.setDebugAll(GameManager.DEBUG_GUI);
 		
 		if (GameManager.DEBUG_GUI)
-			addDebugInfoView();
+			fx.addDebugInfoView();
 		
 		Table mainTable = new Table();
 		mainTable.setTouchable(Touchable.enabled);
@@ -783,7 +783,7 @@ public class GameScreen implements Screen {
 						: performer.getCamSpeedPercentage();
 				ardash.lato.actors.MusicProvider.getInstance().setIntensity(excitement);
 				setWindVolume(paused ? WIND_VOL_DUCKED : WIND_VOL * (0.6f + 0.9f * performer.getCamSpeedPercentage()));
-				shadowUnderRider(world);
+				fx.shadowUnderRider(world);
 				if (here != land[0]) {
 					land[0] = here;
 					world.land(here);
@@ -1178,80 +1178,6 @@ public class GameScreen implements Screen {
 		fadeOverlay.setTouchable(Touchable.disabled);
 		fadeOverlay.addAction(Actions.fadeOut(0.5f));
 		guiStage.addActor(fadeOverlay);
-	}
-
-	private void addDebugInfoView() {
-		final LabelStyle lblStyle = A.LabelStyleAsset.DISTANCE_LABEL.style;
-//		lblStyle.font = new BitmapFont();
-		Label fps = new ShadowLabel("fps", lblStyle) {
-			@Override
-			public void act(float delta) {
-				super.act(delta);
-				final int countTSections = gm.tm.getSections().size();
-				final int countTSegments = waveDrawer.getTSLSize();
-
-				String lblText = "fps: "+ Gdx.graphics.getFramesPerSecond();
-				lblText += "\nactors: "+stage3d.getRoot().getChildren().size;
-				lblText += String.format("\nworld : B %s C %s PC %s", stage3d.world.getBodyCount(), stage3d.world.getContactCount(), performer.currentContacts);
-				lblText += String.format("\nposition: %.2f %.2f", performer.getX(), performer.getY());
-				lblText += String.format("\nspeed: %.2f %.2f%%", performer.getSpeed(), performer.getSpeedPercentage()*100f);
-				lblText += "\nt-sections: "+countTSections + " t-segments: "+countTSegments;
-				lblText += String.format("\nculling : drawn %s of %s", Group3D.draw2Count, Group3D.draw1Count);
-				lblText += String.format("\ntime of day: %.2f %s %s fogginess: %.4f"
-						, weather.currentTOD(), weather.getCurrentColorSchema(), weather.getCurrentPrecip(), weather.getCurrentFog());
-				setText(lblText);
-			}
-		};
-		Table mainTable = new Table();
-//		mainTable.setTouchable(Touchable.enabled);
-//		mainTable.addListener(new InputListener() {
-//			@Override
-//			public boolean touchDown(InputEvent event, float x, float y, int pointer, int button) {
-//				performer.userInput(true);
-////				performer.setSpeed(Performer.MIN_SPEED);
-////				gm.setStarted(true);
-//				return true;
-//			}
-//			@Override
-//			public void touchUp(InputEvent event, float x, float y, int pointer, int button) {
-//				performer.userInput(false);
-//				super.touchUp(event, x, y, pointer, button);
-//			}
-//		});
-		guiStage.addActor(mainTable);
-		mainTable.setFillParent(true);
-		mainTable.row().colspan(3).expandX().fillX();
-		mainTable.add(fps);
-		mainTable.row().expandY();
-//		mainTable.add(img);
-		mainTable.add();
-		mainTable.row();
-		
-		Image pause = new Image(A.getTextureRegion(ARAsset.PAUSE));
-		pause.setColor(Color.WHITE.cpy());
-		pause.getColor().a = .8f;
-//		pause.setSize(10f, 10f);
-		mainTable.add(pause).height(40f).width(40f).left();
-	}
-
-	/**
-	 * Shows a floating trick / near-miss / big-air popup (e.g. "360  +200  x2"). It rises and
-	 * fades; under reduce-motion it just fades in place (no rise). Called by {@link GameManager#addTrickScore}.
-	 */
-	private final Vector3 shade = new Vector3();
-
-	/** Put the shadow on the snow below the rider, fainter the higher they are. */
-	private void shadowUnderRider(ardash.lato.ui.WorldOverlay world) {
-		final float x = performer.getX() + performer.getWidth() * 0.5f;
-		final float ground = waveDrawer.getHeightAt(x), above = performer.getY() - ground;
-		final float alpha = 0.34f * MathUtils.clamp(1f - above / 8f, 0f, 1f);
-		if (above < -1f || alpha <= 0f) {
-			world.shadow(0f, 0f, 0f, 0f);
-			return;
-		}
-		final float right = stage3d.getViewport().project(shade.set(x + 1f, ground, 0f)).x;
-		stage3d.getViewport().project(shade.set(x, ground, 0f));
-		world.shadow(shade.x, shade.y, Math.abs(right - shade.x) * 1.8f, alpha);
 	}
 
 	/** Ask whether the fallen rider wants to carry on; {@code results} follow if not. */
