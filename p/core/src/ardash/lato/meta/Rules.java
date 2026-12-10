@@ -193,6 +193,22 @@ public final class Rules {
 		return 1;
 	}
 
+	// --- lifetime rank tiers (by best distance) -------------------------------------
+	/** Rank names, lowest to highest; a player's rank is the highest floor their best distance clears. */
+	public static final String[] RANK_NAMES = { "Rookie", "Trailblazer", "Explorer", "Alpinist", "Ranger",
+			"Summiteer", "Legend" };
+	/** Best distance (m) each rank in {@link #RANK_NAMES} needs. */
+	public static final int[] RANK_FLOOR = { 0, 500, 1500, 3000, 6000, 10000, 20000 };
+
+	/** Index into {@link #RANK_NAMES} for a best distance. */
+	public static int rankTier(int bestDistance) {
+		int tier = 0;
+		for (int i = 0; i < RANK_FLOOR.length; i++)
+			if (bestDistance >= RANK_FLOOR[i])
+				tier = i;
+		return tier;
+	}
+
 	// --- tricks and landing ---------------------------------------------------------
 	/** A flip counts when the board is back within this many degrees of a full turn. */
 	private static final float SPIN_TOLERANCE = 50f;

@@ -1429,6 +1429,9 @@ public class GameScreen implements Screen {
 								{ fmtNum(gm.getLifeChests()), "CHESTS OPENED" },
 						};
 					}
+					public int bestForRank() {
+						return gm.getBestDistance();
+					}
 				});
 
 		final java.util.List<ardash.lato.ui.MorePanel.Entry> entries = new java.util.ArrayList<ardash.lato.ui.MorePanel.Entry>();
