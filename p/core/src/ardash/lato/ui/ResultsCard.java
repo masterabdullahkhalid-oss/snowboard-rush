@@ -87,25 +87,36 @@ public class ResultsCard extends Widget {
 		pen.roundRect(batch, x - 2f, getY() - 2f, w + 4f, getHeight() + 4f, u * 4.2f, tone(WHITE, 0.16f * a));
 		pen.roundRect(batch, x, getY(), w, getHeight(), u * 4f, tone(PANEL, 0.88f * a));
 
+		// (U2) the sections cascade in — each fades and rises a touch into place, one after another,
+		// so the end-of-run reads like a little celebration. End state is unchanged; respects reduce-motion.
+		final boolean rm = ardash.lato.Settings.isReduceMotion();
+		final float sl = u * 2.2f;
+		float e;
+
 		float y = top - u * 4f;
-		text(batch, big, data.title, cx, y, Align.center, WHITE, a);
+		e = rm ? 1f : ease(0);
+		text(batch, big, data.title, cx, y - (1f - e) * sl, Align.center, WHITE, a * e);
 		y -= u * 6.6f;
-		text(batch, small, data.cause, cx, y, Align.center, MUTED, a);
+		e = rm ? 1f : ease(1);
+		text(batch, small, data.cause, cx, y - (1f - e) * sl, Align.center, MUTED, a * e);
 
 		// hero distance, counting up, in the lettering of the ride display
+		e = rm ? 1f : ease(2);
 		final int shown = Math.round(data.distance * Interpolation.pow2Out.apply(Math.min(1f, t / 0.9f)));
 		number.setLength(0);
 		number.append(shown);
 		final float h = u * 11f, uh = u * 3.4f;
 		final float numberWidth = pen.width(number, h) + u * 1.4f + pen.width("M", uh);
-		final float nx = cx - numberWidth * 0.5f, ny = y - u * 5f - h;
-		pen.glow(batch, cx, ny + h * 0.5f, numberWidth * 1.9f, h * 2.1f, tone(data.newBest ? GOLD : ICE, 0.16f * a));
-		pen.text(batch, number, nx, ny, h, h * 0.13f, tone(WHITE, a), c.cpy().set(data.newBest ? GOLD : ICE).mul(1f, 1f, 1f, a));
-		pen.text(batch, "M", nx + pen.width(number, h) + u * 1.4f, ny, uh, uh * 0.17f, tone(MUTED, a));
+		final float nx = cx - numberWidth * 0.5f, nyBase = y - u * 5f - h, ny = nyBase - (1f - e) * sl;
+		pen.glow(batch, cx, ny + h * 0.5f, numberWidth * 1.9f, h * 2.1f, tone(data.newBest ? GOLD : ICE, 0.16f * a * e));
+		pen.text(batch, number, nx, ny, h, h * 0.13f, tone(WHITE, a * e),
+				c.cpy().set(data.newBest ? GOLD : ICE).mul(1f, 1f, 1f, a * e));
+		pen.text(batch, "M", nx + pen.width(number, h) + u * 1.4f, ny, uh, uh * 0.17f, tone(MUTED, a * e));
 
-		y = ny - u * 2.4f;
+		y = nyBase - u * 2.4f;
 		final float pulse = 0.75f + 0.25f * MathUtils.sin(t * 5f);
-		text(batch, small, data.bestLine, cx, y, Align.center, data.newBest ? GOLD : MUTED, data.newBest ? a * pulse : a);
+		text(batch, small, data.bestLine, cx, y - (1f - e) * sl, Align.center, data.newBest ? GOLD : MUTED,
+				(data.newBest ? a * pulse : a) * e);
 
 		// statistics
 		y -= u * 5.5f;
@@ -114,44 +125,61 @@ public class ResultsCard extends Widget {
 		final float tileGap = u * 1.4f;
 		final float tile = (inner - tileGap * (n - 1)) / n;
 		for (int i = 0; i < n; i++) {
+			final float te = rm ? 1f : easeAt(0.30f + i * 0.05f);
+			final float ty = y - (1f - te) * sl;
 			final float tx = x + pad + i * (tile + tileGap);
-			pen.roundRect(batch, tx, y - u * 11.5f, tile, u * 11.5f, u * 2f, tone(WHITE, 0.07f * a));
-			text(batch, big, data.statValues[i], tx + tile * 0.5f, y - u * 1.8f, Align.center, WHITE, a);
-			text(batch, small, data.statLabels[i], tx + tile * 0.5f, y - u * 7.8f, Align.center, MUTED, a);
+			pen.roundRect(batch, tx, ty - u * 11.5f, tile, u * 11.5f, u * 2f, tone(WHITE, 0.07f * a * te));
+			text(batch, big, data.statValues[i], tx + tile * 0.5f, ty - u * 1.8f, Align.center, WHITE, a * te);
+			text(batch, small, data.statLabels[i], tx + tile * 0.5f, ty - u * 7.8f, Align.center, MUTED, a * te);
 		}
 		y -= u * 14f;
-		text(batch, small, data.runLine, cx, y, Align.center, WHITE, a);
+		e = rm ? 1f : ease(4);
+		text(batch, small, data.runLine, cx, y - (1f - e) * sl, Align.center, WHITE, a * e);
 		y -= u * 4.6f;
 
 		// daily missions
-		text(batch, small, data.missionsTitle, x + pad, y, Align.left, ICE, a);
+		e = rm ? 1f : ease(5);
+		text(batch, small, data.missionsTitle, x + pad, y - (1f - e) * sl, Align.left, ICE, a * e);
 		y -= u * 4.6f;
 		for (int i = 0; i < data.missionTexts.length; i++) {
+			final float me = rm ? 1f : easeAt(0.60f + i * 0.06f);
+			final float my = y - (1f - me) * sl;
 			final boolean done = data.missionDone[i] >= 1f;
-			text(batch, small, data.missionTexts[i], x + pad, y, Align.left, WHITE, a);
-			text(batch, small, data.missionCounts[i], x + w - pad, y, Align.right, done ? GREEN : MUTED, a);
-			final float barY = y - u * 4.1f;
-			pen.roundRect(batch, x + pad, barY, inner, u * 0.7f, u * 0.35f, tone(WHITE, 0.12f * a));
+			text(batch, small, data.missionTexts[i], x + pad, my, Align.left, WHITE, a * me);
+			text(batch, small, data.missionCounts[i], x + w - pad, my, Align.right, done ? GREEN : MUTED, a * me);
+			final float barY = my - u * 4.1f;
+			pen.roundRect(batch, x + pad, barY, inner, u * 0.7f, u * 0.35f, tone(WHITE, 0.12f * a * me));
 			if (data.missionDone[i] > 0f)
 				pen.roundRect(batch, x + pad, barY, Math.max(u * 0.7f, inner * data.missionDone[i]), u * 0.7f,
-						u * 0.35f, tone(done ? GREEN : ICE, a));
+						u * 0.35f, tone(done ? GREEN : ICE, a * me));
 			y -= u * 6f;
 		}
 
 		// rank medal and totals
 		y -= u * 1.6f;
+		e = rm ? 1f : ease(6);
+		final float ry = y - (1f - e) * sl;
 		final Color medal = data.grade >= 3 ? GOLD
 				: data.grade == 2 ? c.cpy().set(0.80f, 0.86f, 0.94f, 1f) : c.cpy().set(0.86f, 0.58f, 0.36f, 1f);
 		final Color medalColor = new Color(medal);
-		pen.dot(batch, x + pad + u * 1.7f, y - u * 1.1f, u * 3.4f, tone(medalColor, a));
-		pen.dot(batch, x + pad + u * 1.7f, y - u * 1.1f, u * 2.2f, tone(PANEL, 0.35f * a));
-		pen.dot(batch, x + pad + u * 1.7f, y - u * 1.1f, u * 1.3f, tone(medalColor, a));
-		text(batch, small, data.rankName, x + pad + u * 4.6f, y, Align.left, medalColor, a);
-		text(batch, small, data.footer, x + w - pad, y, Align.right, MUTED, a);
+		pen.dot(batch, x + pad + u * 1.7f, ry - u * 1.1f, u * 3.4f, tone(medalColor, a * e));
+		pen.dot(batch, x + pad + u * 1.7f, ry - u * 1.1f, u * 2.2f, tone(PANEL, 0.35f * a * e));
+		pen.dot(batch, x + pad + u * 1.7f, ry - u * 1.1f, u * 1.3f, tone(medalColor, a * e));
+		text(batch, small, data.rankName, x + pad + u * 4.6f, ry, Align.left, medalColor, a * e);
+		text(batch, small, data.footer, x + w - pad, ry, Align.right, MUTED, a * e);
 
 		// (the buttons along the bottom are the dialog's, see GameOverDialog)
 
 		batch.setPackedColor(oldColor);
+	}
+
+	/** (U2) staggered entrance: section {@code step} eases 0→1 starting a little after the one before. */
+	private float ease(int step) {
+		return easeAt(0.1f + step * 0.1f);
+	}
+
+	private float easeAt(float start) {
+		return Interpolation.pow3Out.apply(MathUtils.clamp((t - start) / 0.35f, 0f, 1f));
 	}
 
 	private Color tone(Color base, float alpha) {
