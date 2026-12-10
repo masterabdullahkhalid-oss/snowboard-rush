@@ -121,6 +121,7 @@ public class GameScreen implements Screen {
 	private boolean crashFlashed = false;
 	private boolean pendingRestart = false; // set by the fade-out action; the screen swap happens at the top of render() (never mid-act)
 	private float hitStop = 0f;          // seconds of world-freeze left after an impact (game-feel punch)
+	private float crashSlow = 0f;        // (F2) seconds of crash slow-mo left — the tumble plays at 30% for a beat
 	// screen-shake: a decaying camera offset applied only around the draw and restored after,
 	// so the follow logic (which translates relatively in Camera3D.update) is never corrupted.
 	private float shakeTime = 0f, shakeDur = 0f, shakeMag = 0f;
@@ -1805,6 +1806,7 @@ public class GameScreen implements Screen {
     	// crash impact flash — fire once, the moment the performer crashes (off under reduce-motion)
     	if (!crashFlashed && !ardash.lato.Settings.isReduceMotion() && performer.getState().isCrashed() && flashOverlay != null) {
     		crashFlashed = true;
+    		crashSlow = 0.4f; // (F2) ride the crash tumble in slow-mo for a beat, then back to normal
     		flashOverlay.clearActions();
     		flashOverlay.getColor().a = 0.55f;
     		flashOverlay.addAction(Actions.fadeOut(0.35f));
@@ -1818,6 +1820,15 @@ public class GameScreen implements Screen {
     	final boolean frozen = hitStop > 0f || paused;
 
     	if (!frozen) {
+    		// (F2) crash slow-mo: for ~0.4 s after a crash the WORLD advances at 30% (the tumble reads as a
+    		// weighty beat), while the HUD / weather / camera keep real time. Fewer physics sub-steps, same
+    		// deterministic result (verified in phys-test). Off under reduce-motion (crashSlow never set then).
+    		float worldDelta = delta;
+    		if (crashSlow > 0f) {
+    			crashSlow -= delta; // counts down in real wall-time
+    			worldDelta = delta * 0.3f;
+    		}
+
     		// parallax: mountain ranges follow the performer's actual speed, capped at their individual max speed
     		final float speedPct = performer.getSpeed() / Performer.MAX_SPEED; // 0 when standing still, 1 at max speed
     		for (final MountainRange3 mr : mountainRanges)
@@ -1825,10 +1836,10 @@ public class GameScreen implements Screen {
     			mr.setSpeed(mr.getMaxSpeed() * speedPct);
     		}
 
-    		backStage.act(delta);
-    		mountainStage3d.act(delta);
-    		stage3d.act(delta);
-    		frontStage.act(delta);
+    		backStage.act(worldDelta);
+    		mountainStage3d.act(worldDelta);
+    		stage3d.act(worldDelta);
+    		frontStage.act(worldDelta);
     	}
 
 
