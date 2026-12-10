@@ -19,8 +19,7 @@ import com.badlogic.gdx.scenes.scene2d.Actor;
 public class CountIn extends Actor {
 
 	private static final float STEP = 0.6f; // seconds each number is held
-	private static final Color ICE = new Color(0.55f, 0.90f, 1f, 1f);
-	private static final Color NIGHT = new Color(0.05f, 0.09f, 0.18f, 1f);
+	private static final Color ICE = Theme.ICE, NIGHT = Theme.NIGHT; // (U3) shared palette
 
 	private final StrokePen pen = StrokePen.get();
 	private final Color c = new Color();

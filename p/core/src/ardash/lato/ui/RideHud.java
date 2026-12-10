@@ -39,7 +39,7 @@ public class RideHud extends Actor {
 	private static final float TOP_SPEED_KMH = 105f;
 
 	private static final Color INK = new Color(0.07f, 0.11f, 0.22f, 1f);
-	private static final Color GOLD = new Color(1f, 0.80f, 0.30f, 1f);
+	private static final Color GOLD = Theme.GOLD; // (U3) shared palette
 	private static final Color DANGER = new Color(1f, 0.36f, 0.30f, 1f);
 
 	private final StrokePen pen = StrokePen.get();

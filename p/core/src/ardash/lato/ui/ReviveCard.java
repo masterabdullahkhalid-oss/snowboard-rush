@@ -20,7 +20,7 @@ public class ReviveCard extends Actor {
 	}
 
 	private static final float WAIT = 6f;
-	private static final Color GOLD = new Color(1f, 0.82f, 0.28f, 1f), ICE = new Color(0.55f, 0.90f, 1f, 1f);
+	private static final Color GOLD = Theme.GOLD, ICE = Theme.ICE; // (U3) one palette for every card
 
 	private final StrokePen pen = StrokePen.get();
 	private final Color c = new Color(), d = new Color();

@@ -23,12 +23,13 @@ import ardash.lato.A;
  */
 public class ResultsCard extends Widget {
 
-	private static final Color PANEL = new Color(0.05f, 0.09f, 0.18f, 1f);
-	private static final Color WHITE = new Color(1f, 1f, 1f, 1f);
-	private static final Color MUTED = new Color(0.68f, 0.76f, 0.88f, 1f);
-	private static final Color ICE = new Color(0.45f, 0.86f, 1f, 1f);
-	private static final Color GOLD = new Color(1f, 0.80f, 0.30f, 1f);
-	private static final Color GREEN = new Color(0.45f, 0.92f, 0.60f, 1f);
+	// (U3) one shared palette (Theme) instead of a per-card copy
+	private static final Color PANEL = Theme.NIGHT;
+	private static final Color WHITE = Theme.WHITE;
+	private static final Color MUTED = Theme.MUTED;
+	private static final Color ICE = Theme.ICE;
+	private static final Color GOLD = Theme.GOLD;
+	private static final Color GREEN = Theme.GREEN;
 
 	/** Everything the card shows. */
 	public static class Data {
