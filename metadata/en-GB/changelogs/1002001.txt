@@ -1,0 +1,6 @@
+New in 1.2.1:
+- New main menu: Play, Leaderboard and Settings buttons on the title screen
+- Flowing coin arcs to carve through, with a sparkly pickup burst
+- Richer sound: jump, land, crash and near-miss effects, wind ambience and game-over chimes
+- More game-feel: screen-shake, hit-stop, juicy landings and celebrations
+- Accessibility: reduce-motion and colourblind-friendly options

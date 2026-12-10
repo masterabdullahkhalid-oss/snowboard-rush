@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="app_name">Snowboard Rush</string>
+
+    <!-- Play Games Services: numeric project/app id (must be a string resource, not a raw manifest
+         literal, or Android parses it as an int and the app crashes at launch). -->
+    <string name="game_services_project_id">857395725126</string>
+    <!-- Play Games leaderboard: "Best Distance" (Largest first, Number). -->
+    <string name="leaderboard_best_distance">CgkIxoaShvoYEAIQAA</string>
+
+</resources>

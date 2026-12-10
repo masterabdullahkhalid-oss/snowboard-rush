@@ -1,0 +1,60 @@
+# ---------------------------------------------------------------------------
+# Secrets — NEVER commit these
+# ---------------------------------------------------------------------------
+keystore.properties
+*.jks
+*.keystore
+google-services.json
+local.properties
+
+# ---------------------------------------------------------------------------
+# Build output
+# ---------------------------------------------------------------------------
+build/
+.gradle/
+bin/
+out/
+gen/
+captures/
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+
+# ---------------------------------------------------------------------------
+# IDE / editors
+# ---------------------------------------------------------------------------
+.idea/
+.opencode/
+.vscode/
+.settings/
+.project
+.classpath
+*.iml
+
+# ---------------------------------------------------------------------------
+# OS
+# ---------------------------------------------------------------------------
+.DS_Store
+Thumbs.db
+
+# ---------------------------------------------------------------------------
+# Upstream working dirs (from the original Lato repo)
+# ---------------------------------------------------------------------------
+ws
+upstream
+
+# ---------------------------------------------------------------------------
+# Local-only: backups, scratch previews and internal planning notes
+# (kept on the author's machine, not part of the published source)
+# ---------------------------------------------------------------------------
+old-icon-backup/
+old-name-backup/
+icon-options/
+AGENTS.md
+PLAN.md
+ADVANCED_PLAN.md
+SUPER_PLAN.md
+NEW_PLAN.md
+SMOKE_TEST.md
