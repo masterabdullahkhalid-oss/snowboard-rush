@@ -144,18 +144,19 @@ public class CollectionPanel extends Panel {
 	}
 
 	private void badges(Batch batch) {
-		final float w = getWidth(), h = getHeight(), gap = 2.5f * u;
-		final float cw = Math.min(36f * u, (w - gap * 5f) / 4f), ch = 29f * u;
-		final float left = (w - 4f * cw - 3f * gap) * 0.5f, top = h - 26f * u;
+		final float w = getWidth(), h = getHeight(), gap = 2f * u;
+		final int cols = 5; // a fuller trophy wall: 14 badges + the tally tile = 3 rows of 5
+		final float cw = Math.min(29f * u, (w - gap * (cols + 1)) / cols), ch = 21.5f * u;
+		final float left = (w - cols * cw - (cols - 1) * gap) * 0.5f, top = h - 22.5f * u;
 		int earned = 0;
 		for (int i = 0; i <= Achievements.BADGES.length; i++) {
-			final float x = left + (i % 4) * (cw + gap), y = top - ch - (i / 4) * (ch + gap), mid = x + cw * 0.5f;
-			final float my = y + ch - 10f * u;
+			final float x = left + (i % cols) * (cw + gap), y = top - ch - (i / cols) * (ch + gap), mid = x + cw * 0.5f;
+			final float my = y + ch - 7f * u;
 			if (i == Achievements.BADGES.length) { // the tally closes the shelf
 				card(batch, x, y, cw, ch, VIOLET_RIM);
-				centred(batch, earned + "/" + Achievements.BADGES.length, mid, my - 2.5f * u, 6f * u, tint(GOLD, 1f));
-				centred(batch, "Badges earned", mid, y + 8f * u, 2.4f * u, tint(WHITE, 1f));
-				bar(batch, x + 4f * u, y + 3.4f * u, cw - 8f * u, 1.6f * u,
+				centred(batch, earned + "/" + Achievements.BADGES.length, mid, my - 1.6f * u, 4.6f * u, tint(GOLD, 1f));
+				centred(batch, "Earned", mid, y + 4.8f * u, 2.0f * u, tint(WHITE, 1f));
+				bar(batch, x + 3f * u, y + 2.3f * u, cw - 6f * u, 1.4f * u,
 						earned / (float) Achievements.BADGES.length, GOLD);
 				break;
 			}
@@ -166,16 +167,16 @@ public class CollectionPanel extends Panel {
 			card(batch, x, y, cw, ch, got ? GOLD : null);
 			final Color metal = got ? GOLD : STEEL;
 			// ribbon tails, then the medal
-			pen.triangle(batch, mid - 5f * u, my - 2f * u, mid - 6f * u, my - 9f * u, mid - 0.5f * u, my - 6f * u,
+			pen.triangle(batch, mid - 3.5f * u, my - 1.4f * u, mid - 4.3f * u, my - 6.4f * u, mid - 0.4f * u, my - 4.2f * u,
 					tint(got ? DEEP_GOLD : CARD_TOP, 1f));
-			pen.triangle(batch, mid + 5f * u, my - 2f * u, mid + 6f * u, my - 9f * u, mid + 0.5f * u, my - 6f * u,
+			pen.triangle(batch, mid + 3.5f * u, my - 1.4f * u, mid + 4.3f * u, my - 6.4f * u, mid + 0.4f * u, my - 4.2f * u,
 					tint(got ? DEEP_GOLD : CARD_TOP, 1f));
 			if (got)
-				rays(batch, mid, my, 11f * u, GOLD, 0.08f);
-			medal(batch, mid, my, 13.5f * u, metal);
-			emblem(batch, b[0], mid, my, 3.6f * u, got);
-			centred(batch, b[1], mid, y + 6.6f * u, 2.6f * u, tint(WHITE, got ? 1f : 0.8f));
-			centred(batch, got ? "Earned" : b[2], mid, y + 2.8f * u, 1.8f * u, tint(got ? GREEN : ICE, got ? 1f : 0.75f));
+				rays(batch, mid, my, 8f * u, GOLD, 0.08f);
+			medal(batch, mid, my, 9.8f * u, metal);
+			emblem(batch, b[0], mid, my, 2.7f * u, got);
+			centred(batch, b[1], mid, y + 4.5f * u, 1.95f * u, tint(WHITE, got ? 1f : 0.8f));
+			centred(batch, got ? "Earned" : b[2], mid, y + 1.9f * u, 1.5f * u, tint(got ? GREEN : ICE, got ? 1f : 0.75f));
 		}
 	}
 
@@ -188,6 +189,12 @@ public class CollectionPanel extends Panel {
 		} else if (id.startsWith("coins")) {
 			final float size = r * 2.2f;
 			picture(batch, CoinArt.region(0), cx - size * 0.5f, cy - size * 0.5f, size, got ? 1f : 0.55f);
+		} else if (id.startsWith("runs") || id.startsWith("tricks") || id.startsWith("perfect")
+				|| id.startsWith("chests")) {
+			final String n = id.replaceAll("\\D+", ""); // the milestone number
+			centred(batch, n, cx, cy - r * 0.55f, r * 1.05f, tint(ink, 1f));
+		} else if (id.startsWith("totalDist")) {
+			centred(batch, id.endsWith("50k") ? "50K" : "10K", cx, cy - r * 0.5f, r * 0.82f, tint(ink, 1f));
 		} else if (id.equals("firstSpin")) {
 			float x = cx + MathUtils.cosDeg(40f) * r, y = cy + MathUtils.sinDeg(40f) * r;
 			for (int a = 70; a <= 340; a += 30) {

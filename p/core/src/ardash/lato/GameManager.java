@@ -553,6 +553,9 @@ public class GameManager implements SODChangeListener {
 		SaveSchema.tally(store, "lifePerfect", perfectLandings);
 		SaveSchema.tally(store, "lifeChests", chestsThisRun);
 		SaveSchema.peak(store, "bestSpeed", getMaxSpeedKmh());
+		// lifetime-milestone badges (reads the totals just written above; unlock persists + toasts best-effort)
+		ardash.lato.utils.Achievements.onLifetime(getLifeRuns(), getLifeDistance(), getLifeTricks(),
+				getLifePerfect(), getLifeChests(), getGameScreen());
 		journeyPaid = journey.report(distance, runTrickCount, events.survived());
 		if (missionReward > 0 && ardash.lato.utils.Missions.allDone())
 			wallet.earnStars(1); // the day's three missions, once

@@ -26,7 +26,14 @@ public final class Achievements {
 			{ "coins25", "Collector", "25 coins in a run" },
 			{ "coins75", "Treasurer", "75 coins in a run" },
 			{ "firstSpin", "First spin", "Land a spin" },
-			{ "firstBigAir", "Big air", "Stay long in the air" } };
+			{ "firstBigAir", "Big air", "Long air time" },
+			{ "runs10", "Regular", "10 runs" },
+			{ "runs50", "Devoted", "50 runs" },
+			{ "totalDist10k", "Globetrotter", "10 km total" },
+			{ "totalDist50k", "Voyager", "50 km total" },
+			{ "tricks50", "Acrobat", "50 tricks" },
+			{ "perfect25", "Flawless", "25 perfects" },
+			{ "chests10", "Chest hunter", "10 chests" } };
 	private static Set<String> unlocked; // in-memory cache of unlocked ids
 
 	private static Set<String> set() {
@@ -88,6 +95,17 @@ public final class Achievements {
 		if (label.contains("BIG AIR") && !set().contains("firstBigAir")) {
 			unlock("firstBigAir", "First big air!", screen);
 		}
+	}
+
+	/** Lifetime milestones, checked once at the end of each run (values are the running totals). */
+	public static void onLifetime(long runs, long distance, long tricks, long perfect, long chests, GameScreen screen) {
+		if (runs >= 10        && !set().contains("runs10"))       unlock("runs10",       "Regular",      screen);
+		if (runs >= 50        && !set().contains("runs50"))       unlock("runs50",       "Devoted",      screen);
+		if (distance >= 10000 && !set().contains("totalDist10k")) unlock("totalDist10k", "Globetrotter", screen);
+		if (distance >= 50000 && !set().contains("totalDist50k")) unlock("totalDist50k", "Voyager",      screen);
+		if (tricks >= 50      && !set().contains("tricks50"))     unlock("tricks50",     "Acrobat",      screen);
+		if (perfect >= 25     && !set().contains("perfect25"))    unlock("perfect25",    "Flawless",     screen);
+		if (chests >= 10      && !set().contains("chests10"))     unlock("chests10",     "Chest hunter", screen);
 	}
 
 	private Achievements() {}
