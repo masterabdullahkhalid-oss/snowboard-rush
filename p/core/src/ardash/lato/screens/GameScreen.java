@@ -575,6 +575,20 @@ public class GameScreen implements Screen {
 			private float after = 0f;
 			private boolean done = false;
 			private float t = 0f;
+			private final com.badlogic.gdx.graphics.Color pill = new com.badlogic.gdx.graphics.Color();
+			// (U4) a soft dark capsule behind the coach hint, so it stays legible on bright snow
+			@Override
+			public void draw(com.badlogic.gdx.graphics.g2d.Batch batch, float parentAlpha) {
+				if (isVisible() && getText().length() > 0) {
+					final float a = parentAlpha * getColor().a;
+					final float tw = getPrefWidth(), th = getPrefHeight();
+					final float cx = getX() + getWidth() * 0.5f, cy = getY() + getHeight() * 0.5f;
+					final float h = th * 1.5f, w = tw + th * 1.8f;
+					ardash.lato.ui.StrokePen.get().roundRect(batch, cx - w * 0.5f, cy - h * 0.5f, w, h, h * 0.5f,
+							pill.set(0.04f, 0.07f, 0.15f, 0.40f * a));
+				}
+				super.draw(batch, parentAlpha);
+			}
 			public void act(float delta) {
 				super.act(delta);
 				if (done || tutSeen) { setVisible(false); return; }
