@@ -21,7 +21,7 @@ public class HelpPanel extends Panel {
 			"Golden board: double coins in style", "Turbo: faster", "Super jump: higher" };
 	private static final String[] CREDITS = { "Snowboard Rush is built on Lato by Andreas Redmer and contributors",
 			"Free software: GNU General Public License version 3",
-			"The source code is available to everyone who plays",
+			"Source code: github.com/masterabdullahkhalid-oss/snowboard-rush",
 			"Sounds from free CC0 collections", "Nothing here is bought with real money" };
 
 	public HelpPanel(Wallet wallet, Host host) {
