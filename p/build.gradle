@@ -76,13 +76,16 @@ project(":android") {
         natives "com.badlogicgames.gdx:gdx-box2d-platform:$gdxVersion:natives-x86"
         natives "com.badlogicgames.gdx:gdx-box2d-platform:$gdxVersion:natives-x86_64"
 
-        implementation platform('com.google.firebase:firebase-bom:33.1.2')
-        implementation 'com.google.firebase:firebase-analytics'
-        implementation 'com.google.android.gms:play-services-ads:23.6.0'
-        implementation 'com.google.android.gms:play-services-games-v2:20.1.2'
+        // Proprietary Google SDKs (Firebase / AdMob / Play Games) are declared as
+        // gplayImplementation in android/build.gradle, so only the gplay flavor links them.
     }
 
-    apply plugin: 'com.google.gms.google-services'
+    // The google-services (Firebase) plugin reads google-services.json and only makes
+    // sense for the gplay flavor. Skip it whenever a FOSS task is being built so the
+    // clean flavor needs no google-services.json and links no Firebase code.
+    if (!gradle.startParameter.taskNames.any { it.toLowerCase().contains('foss') }) {
+        apply plugin: 'com.google.gms.google-services'
+    }
 }
 
 project(":core") {

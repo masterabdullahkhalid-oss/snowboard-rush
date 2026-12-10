@@ -31,6 +31,15 @@ android {
             jniLibs.srcDirs = ['libs']
         }
 
+        // Flavor source sets live OUTSIDE 'src' (which main scans wholesale) so the two
+        // launchers never collide. gplay = proprietary wiring, foss = clean launcher.
+        gplay {
+            java.srcDirs = ['src-gplay']
+            manifest.srcFile 'AndroidManifest-gplay.xml'
+        }
+        foss {
+            java.srcDirs = ['src-foss']
+        }
     }
     packagingOptions {
         exclude 'META-INF/robovm/ios/robovm.xml'
@@ -39,8 +48,8 @@ android {
         applicationId "com.kmtech.snowboardrush"
         minSdkVersion 24
         targetSdkVersion 36
-        versionCode 1002003
-        versionName "1.2.3"
+        versionCode 1002004
+        versionName "1.2.4"
     }
     buildTypes {
         release {
@@ -49,6 +58,28 @@ android {
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
     }
+
+    flavorDimensions "distribution"
+    productFlavors {
+        // Google Play build: bundles Firebase, AdMob and Play Games (proprietary SDKs).
+        gplay {
+            dimension "distribution"
+        }
+        // Clean / FOSS build: no proprietary Google SDKs. Suitable for F-Droid and the like.
+        foss {
+            dimension "distribution"
+        }
+    }
+}
+
+dependencies {
+    // Proprietary Google SDKs — linked ONLY into the gplay (Google Play) flavor.
+    // Declared here (not in the root build.gradle) so the gplay* configurations exist
+    // once the product flavors above have been evaluated.
+    gplayImplementation platform('com.google.firebase:firebase-bom:33.1.2')
+    gplayImplementation 'com.google.firebase:firebase-analytics'
+    gplayImplementation 'com.google.android.gms:play-services-ads:23.6.0'
+    gplayImplementation 'com.google.android.gms:play-services-games-v2:20.1.2'
 }
 
 
