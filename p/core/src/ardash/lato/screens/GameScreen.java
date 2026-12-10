@@ -1368,7 +1368,8 @@ public class GameScreen implements Screen {
 
 	/** Ask whether the fallen rider wants to carry on; {@code results} follow if not. */
 	public void offerRevive(final int offer, final Runnable results) {
-		final ardash.lato.ui.ReviveCard card = new ardash.lato.ui.ReviveCard(offer, new ardash.lato.ui.ReviveCard.Choice() {
+		final int have = (int) (offer == ardash.lato.meta.Revive.FOR_GEMS ? gm.getWallet().gems() : gm.getWallet().coins());
+		final ardash.lato.ui.ReviveCard card = new ardash.lato.ui.ReviveCard(offer, have, new ardash.lato.ui.ReviveCard.Choice() {
 			public void yes() {
 				if (!gm.payRevive(offer)) {
 					results.run();
