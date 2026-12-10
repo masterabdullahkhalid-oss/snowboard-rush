@@ -1,0 +1,218 @@
+/*******************************************************************************
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ ******************************************************************************/
+package ardash.lato.screens;
+
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.math.Interpolation;
+import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.math.Vector3;
+import com.badlogic.gdx.scenes.scene2d.actions.Actions;
+import com.badlogic.gdx.scenes.scene2d.actions.TemporalAction;
+import com.badlogic.gdx.scenes.scene2d.ui.Image;
+import com.badlogic.gdx.scenes.scene2d.ui.Label;
+import com.badlogic.gdx.scenes.scene2d.Touchable;
+import com.badlogic.gdx.utils.Align;
+
+import ardash.gdx.scenes.scene2d.ui.ShadowLabel;
+import ardash.lato.A;
+import ardash.lato.A.ARAsset;
+
+/**
+ * (P9) The pickup flourishes lifted out of GameScreen: the coin / treasure fly-to-HUD, the spark burst and
+ * the coin shower. These are HUD-stage visuals driven entirely by scene2d Actions — nothing here advances
+ * the world or game state, it only reads GameScreen's stage and HUD-target references. Behaviour is
+ * identical to the code that used to live inline; it is one class now so GameScreen is smaller.
+ */
+class GameFx {
+
+	private final GameScreen gs;
+	private int activeCoinFlyers = 0; // soft cap on concurrent fly-to-HUD coins (frenzy can pick up many fast)
+
+	GameFx(GameScreen gs) {
+		this.gs = gs;
+	}
+
+	public void onCoinCollected(float wx, float wy, float wz, final int kind) {
+		if (ardash.lato.Settings.isReduceMotion() || gs.guiStage == null || gs.stage3d == null || activeCoinFlyers > 24)
+			return;
+		final Vector3 sp = gs.stage3d.getViewport().project(new Vector3(wx, wy, wz));
+		if (sp.z < 0f || sp.z > 1f) return; // behind the camera / clipped
+		final float w = gs.guiStage.getWidth();
+		final float h = gs.guiStage.getHeight();
+		if (sp.x < -60f || sp.x > w + 60f || sp.y < -60f || sp.y > h + 60f) return; // well off-screen
+		// target = the coin counter (top-left); fall back to a sensible anchor if it isn't laid out yet
+		float tx = w * 0.12f, ty = h * 0.93f;
+		if (gs.lblCoins != null) {
+			final Vector2 t = gs.lblCoins.localToStageCoordinates(new Vector2(gs.lblCoins.getWidth() * 0.5f, gs.lblCoins.getHeight() * 0.5f));
+			if (t.x != 0f || t.y != 0f) { tx = t.x; ty = t.y; }
+		}
+		final boolean rich = kind != ardash.lato.meta.Rules.COIN_GOLD;
+		final int flyers = kind == ardash.lato.meta.Rules.COIN_AURORA ? 5 : rich ? 3 : 1;
+		final float sz = Math.max(14f, h * (rich ? 0.040f : 0.032f));
+		spawnBurst(sp.x, sp.y, sz, ardash.lato.ui.CoinArt.tint(kind),
+				kind == ardash.lato.meta.Rules.COIN_AURORA ? 2 : rich ? 1 : 0);
+		for (int i = 0; i < flyers; i++)
+			gs.guiStage.addActor(flyer(ardash.lato.ui.CoinArt.region(kind), sp.x, sp.y, tx, ty, sz, i, flyers));
+		if (rich) {
+			final Label plus = new ShadowLabel("+" + gs.gm.getCoinValue() * ardash.lato.meta.Rules.coinWorth(kind),
+					A.LabelStyleAsset.SMALL_TEXT.style);
+			plus.setColor(ardash.lato.ui.CoinArt.tint(kind));
+			plus.setFontScale(kind == ardash.lato.meta.Rules.COIN_AURORA ? 1.7f : 1.35f);
+			plus.setPosition(sp.x + sz * 0.6f, sp.y + sz * 0.4f);
+			plus.setTouchable(Touchable.disabled);
+			plus.addAction(Actions.sequence(
+				Actions.parallel(
+					Actions.moveBy(0f, h * 0.07f, 0.7f, Interpolation.pow2Out),
+					Actions.sequence(Actions.delay(0.4f), Actions.fadeOut(0.3f))),
+				Actions.removeActor()));
+			gs.guiStage.addActor(plus);
+		}
+	}
+
+	/** A gem, letter, key or chest was taken: sparks, a flight to the bottom of the screen and the report there. */
+	public void onTreasureCollected(float wx, float wy, float wz, int type, int set, int index) {
+		if (gs.riderAura != null)
+			gs.riderAura.burst(type == ardash.lato.meta.Treasures.GEM ? new Color(0.31f, 0.94f, 0.75f, 1f)
+					: new Color(1f, 0.82f, 0.28f, 1f));
+		if (gs.guiStage == null || gs.stage3d == null || gs.treasureStrip == null)
+			return;
+		final ardash.lato.meta.Treasures treasures = gs.gm.getTreasures();
+		final ardash.lato.meta.Treasures.Reward reward = gs.gm.getLastReward();
+		if (type == ardash.lato.meta.Treasures.GEM) {
+			final long gems = gs.gm.getWallet().gems();
+			gs.treasureStrip.show(type, "Gem", gems + (gems == 1 ? " gem" : " gems"));
+		} else if (type == ardash.lato.meta.Treasures.KEY) {
+			gs.treasureStrip.show(type, "Treasure key", "A chest is waiting ahead");
+		} else if (type == ardash.lato.meta.Treasures.CHEST) {
+			if (reward == null) {
+				gs.treasureStrip.show(type, "Locked chest", "Find a key first");
+			} else {
+				gs.treasureStrip.show(type, "Chest opened", reward.describe());
+				coinShower();
+			}
+		} else {
+			final String word = ardash.lato.meta.Treasures.SETS[set];
+			final boolean done = reward != null && reward.completedSet == set;
+			final int owned = done ? (1 << word.length()) - 1 : treasures.letters(set);
+			gs.treasureStrip.showLetters(set, owned, index, done ? word + " complete!" : "Letter " + word.charAt(index),
+					done ? reward.describe() : Integer.bitCount(owned) + " of " + word.length());
+			if (done)
+				coinShower();
+		}
+		if (ardash.lato.Settings.isReduceMotion())
+			return;
+		final Vector3 sp = gs.stage3d.getViewport().project(new Vector3(wx, wy, wz));
+		final float sz = gs.guiStage.getHeight() * 0.06f;
+		spawnBurst(sp.x, sp.y, sz * 0.7f, ardash.lato.ui.TreasureArt.tint(type), 2);
+		final TextureRegion picture = type == ardash.lato.meta.Treasures.LETTER
+				? ardash.lato.ui.TreasureArt.letter(ardash.lato.meta.Treasures.SETS[set].charAt(index))
+				: ardash.lato.ui.TreasureArt.region(type);
+		gs.guiStage.addActor(flyer(picture, sp.x, sp.y, gs.treasureStrip.targetX(), gs.treasureStrip.targetY(), sz, 0, 1));
+	}
+
+	/** One small coin that swings out from the pickup and sweeps up into the counter, flipping as it goes. */
+	private Image flyer(TextureRegion picture, final float sx, final float sy, final float tx, final float ty,
+			final float sz, int index, int total) {
+		final Image coin = new Image(picture);
+		coin.setSize(sz, sz);
+		coin.setOrigin(Align.center);
+		coin.setPosition(sx - sz * 0.5f, sy - sz * 0.5f);
+		coin.setTouchable(Touchable.disabled);
+		// a single coin arcs a little; several fan out before they gather
+		final float angle = total == 1 ? 60f : 200f - index * (220f / (total - 1));
+		final float swing = sz * (total == 1 ? 3f : 4.5f);
+		final float bx = sx + MathUtils.cosDeg(angle) * swing, by = sy + MathUtils.sinDeg(angle) * swing;
+		final TemporalAction flight = new TemporalAction(0.55f + index * 0.06f) {
+			@Override
+			protected void update(float t) {
+				final float p = Interpolation.sine.apply(t), q = 1f - p;
+				actor.setPosition(q * q * sx + 2f * q * p * bx + p * p * tx - sz * 0.5f,
+						q * q * sy + 2f * q * p * by + p * p * ty - sz * 0.5f);
+				actor.setScale((1f - 0.45f * p) * Math.max(0.18f, Math.abs(MathUtils.cos(t * 14f))), 1f - 0.45f * p);
+			}
+		};
+		activeCoinFlyers++;
+		coin.addAction(Actions.sequence(
+			flight,
+			Actions.run(new Runnable() { public void run() { activeCoinFlyers--; } }),
+			Actions.removeActor()));
+		return coin;
+	}
+
+	/** Flash, ring and twinkles where something was taken; a higher rank throws more, farther. */
+	private void spawnBurst(float sx, float sy, float sz, Color tint, int rank) {
+		for (int i = 0; i < 2; i++) { // a quick bright flash, then a wider ring of light
+			final float size = sz * (i == 0 ? 2.2f : 1.4f);
+			final Image glow = new Image(A.getTextureRegion(ARAsset.GLOW));
+			glow.setColor(tint.r, tint.g, tint.b, i == 0 ? 0.8f : 0.5f);
+			glow.setSize(size, size);
+			glow.setOrigin(Align.center);
+			glow.setPosition(sx - size * 0.5f, sy - size * 0.5f);
+			glow.setTouchable(Touchable.disabled);
+			final float grow = (i == 0 ? 1.9f : 3.6f) * (1f + 0.35f * rank), time = i == 0 ? 0.22f : 0.4f;
+			glow.addAction(Actions.sequence(
+				Actions.parallel(Actions.scaleTo(grow, grow, time, Interpolation.pow2Out), Actions.fadeOut(time)),
+				Actions.removeActor()));
+			gs.guiStage.addActor(glow);
+		}
+		final int sparks = 5 + rank * 5;
+		for (int i = 0; i < sparks; i++) {
+			final float ang = (i / (float) sparks) * 360f + MathUtils.random(-14f, 14f);
+			final float dist = sz * MathUtils.random(1.3f, 2.4f + rank);
+			final float size = sz * MathUtils.random(0.55f, 0.95f);
+			final Image spark = new Image(ardash.lato.ui.CoinArt.sparkle());
+			if (i % 2 == 0)
+				spark.setColor(tint);
+			spark.setSize(size, size);
+			spark.setOrigin(Align.center);
+			spark.setPosition(sx - size * 0.5f, sy - size * 0.5f);
+			spark.setTouchable(Touchable.disabled);
+			final float time = 0.35f + 0.12f * rank;
+			spark.addAction(Actions.sequence(
+				Actions.parallel(
+					Actions.moveBy(MathUtils.cosDeg(ang) * dist, MathUtils.sinDeg(ang) * dist, time, Interpolation.pow2Out),
+					Actions.rotateBy(160f, time),
+					Actions.scaleTo(0.1f, 0.1f, time, Interpolation.pow2In)),
+				Actions.removeActor()));
+			gs.guiStage.addActor(spark);
+		}
+	}
+
+	/**
+	 * Coin-shower celebration — a burst of gold coins that rain down the top of the screen, for a big
+	 * positive moment (coin frenzy = coins worth double, or a chest). Off under reduce-motion, soft
+	 * self-limiting. Visual-only, nothing outside the HUD stage touched.
+	 */
+	public void coinShower() {
+		if (ardash.lato.Settings.isReduceMotion() || gs.guiStage == null)
+			return;
+		final float w = gs.guiStage.getWidth();
+		final float h = gs.guiStage.getHeight();
+		final int count = 22;
+		for (int i = 0; i < count; i++) {
+			final Image coin = new Image(ardash.lato.ui.CoinArt.region());
+			final float sz = h * MathUtils.random(0.018f, 0.032f);
+			coin.setSize(sz, sz);
+			coin.setOrigin(Align.center);
+			coin.setPosition(MathUtils.random(w * 0.1f, w * 0.9f), h + MathUtils.random(0f, h * 0.3f));
+			coin.setTouchable(Touchable.disabled);
+			final float fall = h * MathUtils.random(0.85f, 1.25f);
+			final float drift = MathUtils.random(-w * 0.08f, w * 0.08f);
+			final float dur = MathUtils.random(1.1f, 1.8f);
+			coin.addAction(Actions.sequence(
+				Actions.delay(MathUtils.random(0f, 0.45f)),
+				Actions.parallel(
+					Actions.moveBy(drift, -fall, dur, Interpolation.pow2In),
+					Actions.rotateBy(MathUtils.random(180f, 540f), dur),
+					Actions.sequence(Actions.delay(dur * 0.5f), Actions.fadeOut(dur * 0.5f))),
+				Actions.removeActor()));
+			gs.guiStage.addActor(coin);
+		}
+	}
+}
