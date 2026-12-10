@@ -402,4 +402,108 @@ class GameFx {
 		pause.getColor().a = .8f;
 		mainTable.add(pause).height(40f).width(40f).left();
 	}
+
+	/**
+	 * (P9) Builds the ride HUD counters: the coin count-up label (+ milestone fanfare), the trick score
+	 * chip, the two sky banners (trick + news toast) and the 500 m milestone actor. Verbatim out of
+	 * buildGui(); sets gs.lblCoins / gs.trickBanner / gs.toast and adds to the shared mainTable + HUD stage.
+	 */
+	void buildRideHud(Table mainTable) {
+			// coin label — smooth count-up + punch-pop when a coin lands in the counter
+			gs.lblCoins = new ShadowLabel("Coins: 0", A.LabelStyleAsset.DISTANCE_LABEL.style) {
+				@Override
+				public void draw(com.badlogic.gdx.graphics.g2d.Batch batch, float parentAlpha) {
+					// drawn in the ride display's lettering instead of the label's font
+					ardash.lato.ui.CoinCounter.draw(batch, getText(),
+							ardash.lato.Settings.isHudMirrored() ? getStage().getWidth() - getStage().getHeight() * 0.2f : getX(), getY() + getHeight(),
+							getStage().getHeight(), getFontScaleX(), parentAlpha * getColor().a);
+				}
+
+				private float shown = 0f;   // smoothed displayed value
+				private int lastTarget = 0; // last real coin count
+				private float pop = 1f;     // font-scale punch (1 = rest)
+				private int lastCoinMilestone = 0; // highest coin milestone celebrated this run
+				public void act(float delta) {
+					super.act(delta);
+					final int target = gs.gm.getCoinsPickedUpThisRound();
+					if (target > lastTarget) {
+						pop = 1.45f; // kick the pop on each pickup
+						lastTarget = target;
+						// coin-milestone fanfare: crossing 50/100/250/500/1000... coins in one run = popup + gold shower + chime
+						final int cm = ardash.lato.meta.Rules.coinMilestone(target);
+						if (cm > lastCoinMilestone) {
+							lastCoinMilestone = cm;
+							gs.showTrickPopup(cm + " COINS!");
+							gs.coinShower();
+							ardash.lato.utils.Sfx.play(ardash.lato.utils.Sfx.Event.MILESTONE);
+						}
+					} else if (target < lastTarget) {
+						// run reset
+						lastTarget = target;
+						shown = target;
+						lastCoinMilestone = 0;
+					}
+					shown += (target - shown) * Math.min(1f, delta * 12f);
+					pop += (1f - pop) * Math.min(1f, delta * 9f);
+					setFontScale(pop);
+					setText("Coins: " + Math.round(shown));
+				};
+			};
+			gs.lblCoins.setAlignment(Align.topLeft);
+		
+			// trick score under the coin counter, with the time left to keep a combo alive
+			final ardash.lato.ui.ScoreChip scoreChip = new ardash.lato.ui.ScoreChip() {
+				private int lastMult = 1;
+				public void act(float delta) {
+					final int mult = gs.gm.getComboMultiplier();
+					// combo juice: chime when the multiplier climbs (louder on higher combos)
+					if (mult > lastMult && mult > 1)
+						ardash.lato.utils.Sfx.play(ardash.lato.utils.Sfx.Event.TRICK, Math.min(0.9f, 0.45f + 0.06f * mult));
+					lastMult = mult;
+					setVisible(gs.performer.getState().isStarted() && !gs.performer.getState().isCrashed());
+					set(gs.gm.getRunScore(), mult, gs.gm.getComboTimeLeft());
+					super.act(delta);
+				}
+			};
+			gs.layout(new GameScreen.HudLayout() {
+				public void apply(int w, int h) { scoreChip.layout(ardash.lato.Settings.isHudMirrored() ? w - h * 0.2f : 15f, h * 0.845f, h); }
+			});
+			gs.guiStage.addActor(scoreChip);
+
+			//add labels
+			mainTable.setFillParent(true);
+			mainTable.row().expandX().fillX().expand().fill();
+			mainTable.add(gs.lblCoins).left().pad(15f).padTop(Gdx.graphics.getHeight() * 0.051f); // level with the ride display
+			mainTable.add().expandX().right();
+			mainTable.row().expandY();
+
+			// the sky banners: tricks high and large, other news smaller below them
+			gs.trickBanner = new ardash.lato.ui.TrickBanner(0.66f, ardash.lato.Settings.isReduceMotion());
+			gs.toast = new ardash.lato.ui.TrickBanner(0.52f, ardash.lato.Settings.isReduceMotion());
+			gs.layout(new GameScreen.HudLayout() {
+				public void apply(int w, int h) {
+					final float right = w - h * (ardash.lato.Settings.isHudMirrored() ? 0.22f : 0.025f);
+					gs.trickBanner.layout(right, h * 0.795f, h);
+					gs.toast.layout(right, h * 0.685f, h);
+				}
+			});
+			gs.guiStage.addActor(gs.trickBanner);
+			gs.guiStage.addActor(gs.toast);
+			// milestone: celebrated every 500 m
+			gs.guiStage.addActor(new com.badlogic.gdx.scenes.scene2d.Actor() {
+				private int lastShown = 0;
+				public void act(float delta) {
+					if (!gs.performer.getState().isStarted())
+						return;
+					final int ms = (gs.performer.getTraveledDistanceMeters() / 500) * 500;
+					if (ms >= 500 && ms > lastShown) {
+						lastShown = ms;
+						ardash.lato.utils.Sfx.play(ardash.lato.utils.Sfx.Event.MILESTONE); // sound hook
+						gs.toast.message(ms + " m!" + gs.gm.awardMilestone(ms));
+						if (gs.gm.claimPostcard(ms))
+							gs.postcardMetres = ms; // photographed in render(), without the HUD
+					}
+				}
+			});
+	}
 }
