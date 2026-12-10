@@ -112,6 +112,7 @@ public class GameScreen implements Screen {
 	public Image fadeOverlay;            // full-screen transition fade (black)
 	public Image flashOverlay;           // full-screen impact flash (white)
 	ardash.lato.ui.TrickBanner trickBanner, toast; // (P9) package-private for GameFx; celebrations: tricks, news
+	private ardash.lato.ui.GoalStrip goalStrip; // (U5) today's 3 goals, shown for a beat at each run start
 	Label lblCoins; // (P9) package-private for GameFx — the coin counter (fly-to-HUD target)
 	final GameFx fx = new GameFx(this); // (P9) pickup flourishes extracted from GameScreen
 	/** HUD elements that are placed by absolute pixel position; re-applied on every resize so the HUD stays correct at any resolution. */
@@ -710,6 +711,23 @@ public class GameScreen implements Screen {
 			public void apply(int w, int h) { goalHud.layout(w, h); }
 		});
 		guiStage.addActor(goalHud);
+
+		// (U5) today's three goals: a card that slides in at the top the moment a (non-zen) run starts, then fades
+		goalStrip = new ardash.lato.ui.GoalStrip();
+		layout(new HudLayout() {
+			public void apply(int w, int h) { goalStrip.layout(w, h); }
+		});
+		guiStage.addActor(goalStrip);
+		guiStage.addActor(new com.badlogic.gdx.scenes.scene2d.Actor() {
+			private boolean shown = false;
+			public void act(float delta) {
+				if (!shown && performer != null && performer.getState().isStarted()
+						&& !performer.getState().isCrashed() && !gm.isZen()) {
+					shown = true;
+					goalStrip.appear(ardash.lato.utils.Missions.todays());
+				}
+			}
+		});
 
 		// (P9) ambient screen FX (speed-rush edges, coin-frenzy glow, drifting motes) — see GameFx
 		fx.addAmbientOverlays();
