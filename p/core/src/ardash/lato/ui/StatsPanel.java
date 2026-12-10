@@ -17,6 +17,9 @@ public class StatsPanel extends Panel {
 
 		/** Best distance in metres, for the rank banner. */
 		int bestForRank();
+
+		/** Open the full rank ladder (the banner is the way in). */
+		void openRanks();
 	}
 
 	private final Source src;
@@ -61,6 +64,15 @@ public class StatsPanel extends Panel {
 		} else {
 			centred(batch, "Top rank — a true legend", bx + bw * 0.5f, byy + 3.4f * u, 2.0f * u, tint(WHITE, 0.8f));
 		}
+		// a chevron marks the banner as the way into the full rank ladder
+		centred(batch, "›", bx + bw - 3.6f * u, byy + bh * 0.5f + 1.7f * u, 4f * u, tint(WHITE, 0.55f));
+		area(bx, byy, bw, bh, new Runnable() {
+			public void run() {
+				host.click(true);
+				close();
+				src.openRanks();
+			}
+		});
 
 		final float top = h - 33f * u;
 		for (int i = 0; i < rows.length; i++) {

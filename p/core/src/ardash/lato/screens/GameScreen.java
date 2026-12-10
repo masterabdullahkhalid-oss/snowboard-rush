@@ -1413,6 +1413,12 @@ public class GameScreen implements Screen {
 		final ardash.lato.ui.Panel shopPanel = new ardash.lato.ui.ShopPanel(gm.getShop(), gm.getWallet(), host);
 		final ardash.lato.ui.Panel dailyPanel = new ardash.lato.ui.DailyPanel(gm.getDailyGift(), gm.getWallet(), host);
 		final ardash.lato.ui.Panel helpPanel = new ardash.lato.ui.HelpPanel(gm.getWallet(), host);
+		final ardash.lato.ui.Panel ranksPanel = new ardash.lato.ui.RanksPanel(gm.getWallet(), host,
+				new ardash.lato.ui.RanksPanel.Source() {
+					public int best() {
+						return gm.getBestDistance();
+					}
+				});
 		final ardash.lato.ui.Panel statsPanel = new ardash.lato.ui.StatsPanel(gm.getWallet(), host,
 				new ardash.lato.ui.StatsPanel.Source() {
 					public String[][] rows() {
@@ -1431,6 +1437,9 @@ public class GameScreen implements Screen {
 					}
 					public int bestForRank() {
 						return gm.getBestDistance();
+					}
+					public void openRanks() {
+						openPage(ranksPanel);
 					}
 				});
 
@@ -1491,7 +1500,7 @@ public class GameScreen implements Screen {
 				entries.toArray(new ardash.lato.ui.MorePanel.Entry[0]));
 
 		java.util.Collections.addAll(panels, morePanel, garagePanel, missionsPanel, collectionPanel, shopPanel,
-				dailyPanel, helpPanel, modesPanel, statsPanel);
+				dailyPanel, helpPanel, modesPanel, statsPanel, ranksPanel);
 		layout(new HudLayout() {
 			public void apply(int w, int h) {
 				for (ardash.lato.ui.Panel p : panels)
