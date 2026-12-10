@@ -125,6 +125,8 @@ public class GameScreen implements Screen {
 	// so the follow logic (which translates relatively in Camera3D.update) is never corrupted.
 	private float shakeTime = 0f, shakeDur = 0f, shakeMag = 0f;
 	private boolean paused = false;      // world frozen by the pause button (gui/overlay still interactive)
+	private boolean resuming = false;    // (U8) between the resume tap and the 3-2-1 reaching zero: world still frozen, pause UI hidden
+	private ardash.lato.ui.CountIn countIn; // (U8) the 3-2-1 count-in shown while resuming a run
 	private Image pauseOverlay;          // dim + "Paused" overlay, tap to resume
 	// --- "living title" idle fade (Alto-style): after a few idle seconds on the title screen the menu,
 	// logo and hint ease away to reveal the living world; any input brings them back. See updateTitleIdle(). ---
@@ -950,11 +952,15 @@ public class GameScreen implements Screen {
 			}
 		});
 		guiStage.addActor(pauseOverlay);
+		// (U8) the 3-2-1 count-in, drawn above the dim overlay while a run resumes from pause
+		countIn = new ardash.lato.ui.CountIn();
+		countIn.setTouchable(Touchable.disabled);
+		guiStage.addActor(countIn);
 
 		final ardash.lato.ui.SettingGroups groups = new ardash.lato.ui.SettingGroups() {
 			public void act(float delta) {
 				super.act(delta);
-				setVisible(paused);
+				setVisible(paused && !resuming);
 			}
 		};
 		groups.setVisible(false);
@@ -965,7 +971,7 @@ public class GameScreen implements Screen {
 		final Label pausedLabel = new ShadowLabel("", A.LabelStyleAsset.DISTANCE_LABEL.style) {
 			public void act(float delta) {
 				super.act(delta);
-				setVisible(paused);
+				setVisible(paused && !resuming);
 				setText(performer.getState().isStarted() ? ardash.lato.utils.Txt.get("paused.title", "Paused").toUpperCase()
 						: ardash.lato.utils.Txt.get("settings.title", "Settings").toUpperCase());
 			}
@@ -980,7 +986,7 @@ public class GameScreen implements Screen {
 		final Label resumeHint = new ShadowLabel("", A.LabelStyleAsset.SMALL_TEXT.style) {
 			public void act(float delta) {
 				super.act(delta);
-				setVisible(paused);
+				setVisible(paused && !resuming);
 				setText(performer.getState().isStarted() ? ardash.lato.utils.Txt.get("paused.resume", "Tap to resume")
 						: ardash.lato.utils.Txt.get("menu.settings.close", "Tap to close"));
 			}
@@ -995,7 +1001,7 @@ public class GameScreen implements Screen {
 
 		// "Save screenshot" button on the pause screen — the touch way to grab a clean shot (works on Android)
 		final ardash.lato.ui.SettingRow shotBtn = new ardash.lato.ui.SettingRow("", "-") {
-			public void act(float delta) { super.act(delta); setVisible(paused); }
+			public void act(float delta) { super.act(delta); setVisible(paused && !resuming); }
 		};
 		shotBtn.setText(ardash.lato.utils.Txt.get("pause.save", "Save screenshot").replace("[ ", "").replace(" ]", ""));
 		layout(new HudLayout() {
@@ -1062,7 +1068,7 @@ public class GameScreen implements Screen {
 		final ardash.lato.ui.SettingRow leaveZen = new ardash.lato.ui.SettingRow("", "-") {
 			public void act(float delta) {
 				super.act(delta);
-				setVisible(paused && gm.isZen() && performer.getState().isStarted());
+				setVisible(paused && !resuming && gm.isZen() && performer.getState().isStarted());
 			}
 		};
 		leaveZen.setText("Leave Zen");
@@ -1419,14 +1425,28 @@ public class GameScreen implements Screen {
 			pauseOverlay.getColor().a = 0.78f;
 			return;
 		}
+		// (U8) resume a run with a 3-2-1 count-in: fade the overlay out, hide the pause UI (resuming), then
+		// count the rider back in while the world stays frozen, and only unpause when it reaches zero. Pausing
+		// on the title screen (not mid-run) just fades straight back.
+		final boolean countIt = countIn != null && performer.getState().isStarted() && !performer.getState().isCrashed();
+		if (countIt)
+			resuming = true;
 		pauseOverlay.clearActions();
 		pauseOverlay.addAction(Actions.sequence(
 				Actions.fadeOut(0.3f),
 				Actions.run(new Runnable() {
 					public void run() {
-						paused = false;
 						pauseOverlay.setVisible(false);
 						pauseOverlay.getColor().a = 0.78f; // restore for next pause
+						if (countIt)
+							countIn.start(new Runnable() {
+								public void run() {
+									paused = false;
+									resuming = false;
+								}
+							});
+						else
+							paused = false;
 					}
 				})));
 	}
@@ -1502,7 +1522,7 @@ public class GameScreen implements Screen {
 				ardash.lato.utils.Txt.get("off", "OFF")) {
 			public void act(float delta) {
 				super.act(delta);
-				setVisible(paused);
+				setVisible(paused && !resuming);
 				if (paused) setText(toggle.label()); // keep the text in step with the live setting
 			}
 		};
