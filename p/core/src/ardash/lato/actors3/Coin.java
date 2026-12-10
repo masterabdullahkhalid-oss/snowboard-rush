@@ -15,7 +15,9 @@ import ardash.lato.terrain.CollidingTerrainItem;
 import ardash.lato.ui.CoinArt;
 
 public class Coin extends PoolableActor3D implements CollidingTerrainItem {
-	private static final float COIN_SCALE = 1f;
+	// (N1) Coins read 15% larger so a trail is legible at speed. Purely visual: the pickup box
+	// (bb, a fixed 0.1 m square) and the magnet radius are unchanged, so collection feel is identical.
+	private static final float COIN_SCALE = 1.15f;
 	private static final float SPIN = 3.4f;      // how fast the coin turns, radians per second
 	private boolean hasCollided;
 	private float glintT;   // per-coin phase for the idle spin (keeps coins out of step)
