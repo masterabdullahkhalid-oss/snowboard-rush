@@ -1417,8 +1417,19 @@ public class GameScreen implements Screen {
 		final java.util.List<ardash.lato.ui.MorePanel.Entry> entries = new java.util.ArrayList<ardash.lato.ui.MorePanel.Entry>();
 		entries.add(tile("Modes", "Time, tricks, coins", ardash.lato.ui.MorePanel.MODES,
 				new Color(0.72f, 0.55f, 1f, 1f), modesPanel));
-		entries.add(tile("Missions", "Three new ones daily", ardash.lato.ui.MorePanel.MISSIONS,
-				new Color(0.45f, 0.86f, 1f, 1f), missionsPanel));
+		entries.add(new ardash.lato.ui.MorePanel.Entry("Missions", "Three new ones daily",
+				ardash.lato.ui.MorePanel.MISSIONS, new Color(0.45f, 0.86f, 1f, 1f),
+				new Runnable() {
+					public void run() {
+						ardash.lato.utils.Missions.markSeenToday(); // opening clears the "new" dot
+						openFromMore(missionsPanel).run();
+					}
+				}) {
+			@Override
+			protected boolean waiting() {
+				return ardash.lato.utils.Missions.isNewToday();
+			}
+		});
 		entries.add(tile("Collection", "Letters, badges, postcards", ardash.lato.ui.MorePanel.COLLECTION, new Color(1f, 0.55f, 0.45f, 1f), collectionPanel));
 		entries.add(tile("Shop", "Keys, chests, head starts", ardash.lato.ui.MorePanel.SHOP, new Color(1f, 0.82f, 0.28f, 1f), shopPanel));
 		entries.add(new ardash.lato.ui.MorePanel.Entry("Daily gift", "Seven days, then a chest", ardash.lato.ui.MorePanel.GIFT,

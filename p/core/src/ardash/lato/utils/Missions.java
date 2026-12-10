@@ -64,6 +64,18 @@ public final class Missions {
 		return System.currentTimeMillis() / 86_400_000L;
 	}
 
+	/** True until today's (freshly rolled) missions have been opened once — drives the menu's "new" dot. */
+	public static boolean isNewToday() {
+		return prefs().getLong("seenDay", -1L) != epochDay();
+	}
+
+	/** Mark today's missions as seen, clearing the "new" dot until the day rolls over again. */
+	public static void markSeenToday() {
+		final Preferences p = prefs();
+		p.putLong("seenDay", epochDay());
+		p.flush();
+	}
+
 	/** The three missions for today, loading or (re)generating them as the day rolls over. */
 	public static Mission[] todays() {
 		final long day = epochDay();
