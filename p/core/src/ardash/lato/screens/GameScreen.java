@@ -1070,13 +1070,9 @@ public class GameScreen implements Screen {
 		});
 		guiStage.addActor(leaveZen);
 
-		// persistent coin-doubler ("magical scarf", Alto-style): every coin counts double, forever
-		makePauseToggle(2, 3, new PauseToggle() {
-			public String label() {
-				return ardash.lato.utils.Txt.get("settings.doubler", "Coin Doubler") + ": " + (Settings.isCoinDoublerOwned() ? ON : OFF);
-			}
-			public void flip() { Settings.setCoinDoublerOwned(!Settings.isCoinDoublerOwned()); }
-		});
+		// (U10/D5) The free "Coin Doubler" toggle was removed from settings — a permanent ×2-coins
+		// switch is a balance hole and clashes with the "earn everything" rule. The underlying
+		// Settings.isCoinDoublerOwned() plumbing stays, to be *earned* later (shop / daily first run).
 
 		// ambience volume, drawn as a bar; a tap steps it
 		makePauseToggle(0, 3, new PauseToggle() {
