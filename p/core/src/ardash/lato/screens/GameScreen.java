@@ -115,7 +115,7 @@ public class GameScreen implements Screen {
 	Label lblCoins; // (P9) package-private for GameFx — the coin counter (fly-to-HUD target)
 	final GameFx fx = new GameFx(this); // (P9) pickup flourishes extracted from GameScreen
 	/** HUD elements that are placed by absolute pixel position; re-applied on every resize so the HUD stays correct at any resolution. */
-	private interface HudLayout { void apply(int w, int h); }
+	interface HudLayout { void apply(int w, int h); } // (P9) package-private for GameFx
 	private final java.util.List<HudLayout> hudLayouts = new java.util.ArrayList<HudLayout>();
 	private boolean transitioning = false;
 	private boolean crashFlashed = false;
@@ -808,127 +808,8 @@ public class GameScreen implements Screen {
 		});
 		guiStage.addActor(goalHud);
 
-		// speed-rush edge overlay — subtle dark bars at the left/right screen edges whose alpha
-		// rises with the (already low-passed) camera speed, giving a sense of velocity at top speed.
-		// Driven by the SMOOTHED camSpeedPercentage so it never follows the raw speed sawtooth (AGENTS).
-		// Gated: OFF under reduce-motion, OFF on LOW quality (weak phones / motion-sensitive users).
-		for (int side = 0; side < 2; side++) {
-			final boolean left = (side == 0);
-			final float[] edgeW = { 120f }; // bar width, set by layout()
-			final Image speedEdge = new Image(A.getTextureRegion(ARAsset.FOG_PIX)) {
-				public void act(float delta) {
-					super.act(delta);
-					if (performer == null
-							|| ardash.lato.Settings.isReduceMotion()
-							|| ardash.lato.Settings.getQuality() == ardash.lato.Settings.QUALITY_LOW) {
-						setVisible(false);
-						return;
-					}
-					// only kick in past ~55% speed, ramp to a gentle cap
-					final float pct = performer.getCamSpeedPercentage();
-					final float t = com.badlogic.gdx.math.MathUtils.clamp((pct - 0.55f) / 0.45f, 0f, 1f);
-					setVisible(t > 0.01f);
-					getColor().a = t * 0.16f;
-				}
-			};
-			speedEdge.setColor(0f, 0f, 0f, 0f); // neutral dark edge, alpha driven in act()
-			layout(new HudLayout() {
-				public void apply(int w, int h) {
-					edgeW[0] = w * 0.12f;
-					speedEdge.setBounds(left ? 0f : w - edgeW[0], 0f, edgeW[0], h);
-				}
-			});
-			speedEdge.setVisible(false);
-			speedEdge.setTouchable(Touchable.disabled);
-			guiStage.addActor(speedEdge);
-		}
-
-		// coin-frenzy edge glow — warm gold bars at the left/right edges while a frenzy is active, pulsing
-		// gently and fading out with the frenzy timer. Mirrors the speed-edge overlay; screen-anchored.
-		// OFF on LOW quality; static (no pulse) under reduce-motion. Celebrates the double-coins window.
-		for (int side = 0; side < 2; side++) {
-			final boolean left = (side == 0);
-			final float[] gEdgeW = { 120f };
-			final float[] gPulse = { 0f };
-			final Image frenzyEdge = new Image(A.getTextureRegion(ARAsset.FOG_PIX)) {
-				public void act(float delta) {
-					super.act(delta);
-					if (performer == null
-							|| ardash.lato.Settings.getQuality() == ardash.lato.Settings.QUALITY_LOW
-							|| !gm.isFrenzyActive()) {
-						setVisible(false);
-						return;
-					}
-					setVisible(true);
-					gPulse[0] += delta;
-					final float pulse = ardash.lato.Settings.isReduceMotion() ? 0.8f
-							: (0.6f + 0.4f * (0.5f + 0.5f * com.badlogic.gdx.math.MathUtils.sin(gPulse[0] * 5f)));
-					getColor().a = gm.getFrenzyFraction() * 0.22f * pulse; // fades as the frenzy runs out
-				}
-			};
-			frenzyEdge.setColor(1f, 0.82f, 0.28f, 0f); // warm gold, alpha driven in act()
-			layout(new HudLayout() {
-				public void apply(int w, int h) {
-					gEdgeW[0] = w * 0.14f;
-					frenzyEdge.setBounds(left ? 0f : w - gEdgeW[0], 0f, gEdgeW[0], h);
-				}
-			});
-			frenzyEdge.setVisible(false);
-			frenzyEdge.setTouchable(Touchable.disabled);
-			guiStage.addActor(frenzyEdge);
-		}
-
-		// ambient motes — a sparse layer of soft, slow-rising specks (snow-dust / pollen) drifting across the
-		// whole screen, giving the air depth and life (Alto-style). Screen-space, allocation-free, ~20 cheap
-		// GLOW quads. Pushed behind the HUD (toBack); OFF on LOW quality + reduce-motion; a touch brighter at night.
-		if (!ardash.lato.Settings.isReduceMotion() && ardash.lato.Settings.getQuality() != ardash.lato.Settings.QUALITY_LOW) {
-			final com.badlogic.gdx.graphics.g2d.TextureRegion moteTex = A.getTextureRegion(ARAsset.GLOW);
-			final com.badlogic.gdx.scenes.scene2d.Actor motes = new com.badlogic.gdx.scenes.scene2d.Actor() {
-				final int N = 20;
-				final float[] mx = new float[N], my = new float[N], ms = new float[N], mvx = new float[N], mvy = new float[N], mph = new float[N];
-				boolean seeded = false;
-				float nightMix = 0f;
-				void seed(float w, float h) {
-					for (int i = 0; i < N; i++) {
-						mx[i] = com.badlogic.gdx.math.MathUtils.random(0f, w);
-						my[i] = com.badlogic.gdx.math.MathUtils.random(0f, h);
-						ms[i] = h * com.badlogic.gdx.math.MathUtils.random(0.006f, 0.018f); // speck size
-						mvx[i] = w * com.badlogic.gdx.math.MathUtils.random(-0.01f, 0.01f); // gentle sideways drift
-						mvy[i] = h * com.badlogic.gdx.math.MathUtils.random(0.006f, 0.02f); // slowly rise
-						mph[i] = com.badlogic.gdx.math.MathUtils.random(0f, 6.2831855f);     // twinkle phase
-					}
-					seeded = true;
-				}
-				@Override public void act(float delta) {
-					super.act(delta);
-					if (getStage() == null) return;
-					final float w = getStage().getWidth(), h = getStage().getHeight();
-					if (!seeded) { if (w > 0) seed(w, h); return; }
-					final float nt = (weather != null && weather.getCurrentColorSchema().equals(ardash.lato.weather.EnvColors.NIGHT)) ? 1f : 0f;
-					nightMix += (nt - nightMix) * Math.min(1f, delta / 2.5f); // ease toward day/night
-					for (int i = 0; i < N; i++) {
-						mx[i] += mvx[i] * delta;
-						my[i] += mvy[i] * delta;
-						mph[i] += delta;
-						if (my[i] > h + ms[i]) { my[i] = -ms[i]; mx[i] = com.badlogic.gdx.math.MathUtils.random(0f, w); }
-						if (mx[i] < -ms[i]) mx[i] = w + ms[i]; else if (mx[i] > w + ms[i]) mx[i] = -ms[i];
-					}
-				}
-				@Override public void draw(com.badlogic.gdx.graphics.g2d.Batch batch, float parentAlpha) {
-					if (!seeded) return;
-					final float base = (0.10f + 0.07f * nightMix) * parentAlpha * getColor().a;
-					for (int i = 0; i < N; i++) {
-						final float tw = 0.6f + 0.4f * (0.5f + 0.5f * com.badlogic.gdx.math.MathUtils.sin(mph[i] * 1.5f));
-						batch.setColor(1f, 1f, 1f, base * tw);
-						batch.draw(moteTex, mx[i] - ms[i] * 0.5f, my[i] - ms[i] * 0.5f, ms[i], ms[i]);
-					}
-					batch.setColor(1f, 1f, 1f, 1f); // restore for later HUD actors
-				}
-			};
-			motes.setTouchable(Touchable.disabled);
-			guiStage.addActor(motes);
-			motes.toBack(); // behind all HUD text/overlays
-		}
+		// (P9) ambient screen FX (speed-rush edges, coin-frenzy glow, drifting motes) — see GameFx
+		fx.addAmbientOverlays();
 
 		// impact flash — a quick white punch on crash (added before the transition fade so fade stays on top)
 		flashOverlay = new Image(A.getTextureRegion(ARAsset.FOG_PIX));
@@ -1452,7 +1333,7 @@ public class GameScreen implements Screen {
 	}
 
 	/** Register a HUD layout rule and apply it once now (so the actor is placed immediately and re-placed on resize). */
-	private void layout(HudLayout l) {
+	void layout(HudLayout l) { // (P9) package-private for GameFx
 		hudLayouts.add(l);
 		l.apply(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
 	}
