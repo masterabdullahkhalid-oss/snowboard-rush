@@ -26,7 +26,7 @@ public final class TreasureArt {
 
 	public static final float WORLD_SIZE = 1.3f;
 	private static final int SIZE = 192;
-	private static final Color GEM = new Color(0.31f, 0.94f, 0.75f, 1f), GOLD = new Color(1f, 0.82f, 0.28f, 1f),
+	private static final Color GEM = Theme.GEM, GOLD = Theme.GOLD, // (U3) shared palette
 			WOOD = new Color(1f, 0.64f, 0.30f, 1f), TILE = new Color(1f, 0.55f, 0.45f, 1f);
 	private static final Color INK = new Color(0.07f, 0.09f, 0.18f, 1f);
 

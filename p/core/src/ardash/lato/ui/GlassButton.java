@@ -24,7 +24,7 @@ public class GlassButton extends Widget {
 	public enum Icon { PLAY, GEAR, TROPHY, PAUSE, BOARD, FLAG, MENU }
 
 	private static final Color GLASS = new Color(0.06f, 0.11f, 0.22f, 1f);
-	private static final Color ICE = new Color(0.45f, 0.86f, 1f, 1f);
+	private static final Color ICE = Theme.ICE; // (U3) shared palette
 
 	private final Icon icon;
 	private final Color c = new Color(), c2 = new Color();

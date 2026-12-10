@@ -49,11 +49,12 @@ public abstract class Panel extends Actor {
 	/** The backdrop's own clock, running on from page to page; it stands still under reduce-motion. */
 	private static float scene;
 
-	protected static final Color NIGHT = new Color(0.04f, 0.07f, 0.15f, 1f), CARD = new Color(0.12f, 0.18f, 0.32f, 1f),
-			ICE = new Color(0.45f, 0.86f, 1f, 1f), GOLD = new Color(1f, 0.82f, 0.28f, 1f),
-			GREEN = new Color(0.36f, 0.88f, 0.56f, 1f), GEM = new Color(0.31f, 0.94f, 0.75f, 1f),
-			STAR = new Color(0.62f, 0.80f, 1f, 1f), WHITE = new Color(1f, 1f, 1f, 1f),
-			VIOLET_RIM = new Color(0.66f, 0.52f, 1f, 1f);
+	// (U3) the menu palette comes from the one shared design system (Theme), so panels and cards never drift apart
+	protected static final Color NIGHT = Theme.NIGHT, CARD = Theme.CARD,
+			ICE = Theme.ICE, GOLD = Theme.GOLD,
+			GREEN = Theme.GREEN, GEM = Theme.GEM,
+			STAR = Theme.STAR, WHITE = Theme.WHITE,
+			VIOLET_RIM = Theme.VIOLET;
 
 	protected static final Color SHADE = new Color(0f, 0.01f, 0.05f, 1f),
 			CARD_TOP = new Color(0.20f, 0.30f, 0.53f, 1f), CARD_FOOT = new Color(0.08f, 0.12f, 0.27f, 1f),

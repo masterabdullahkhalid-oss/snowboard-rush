@@ -21,7 +21,7 @@ import ardash.lato.A;
  */
 public class SettingRow extends Widget {
 
-	private static final Color ICE = new Color(0.45f, 0.86f, 1f, 1f);
+	private static final Color ICE = Theme.ICE; // (U3) shared palette
 
 	private final String on, off;
 	private final Color c = new Color();
