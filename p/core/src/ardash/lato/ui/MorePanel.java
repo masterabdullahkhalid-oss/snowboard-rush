@@ -24,6 +24,9 @@ public class MorePanel extends Panel {
 		int best();
 
 		void change();
+
+		/** Open the full stats/records screen (the "Best" pill on the card is the way in). */
+		void records();
 	}
 
 	/** One tile. */
@@ -109,6 +112,17 @@ public class MorePanel extends Panel {
 		centred(batch, hero.board() + " board", mid, y + 21f * u, 2f * u, tint(ICE, 1f));
 		glass(batch, x + 4f * u, y + 13f * u, w - 8f * u, 5.6f * u);
 		centred(batch, "Best " + hero.best() + " m", mid, y + 14.6f * u, 2.5f * u, tint(GOLD, 1f));
+		// a small chart glyph marks the pill as the way into the full stats screen
+		final float bx = x + w - 9f * u, bb = y + 14.0f * u;
+		pen.roundRect(batch, bx, bb, 0.7f * u, 1.8f * u, 0.3f * u, tint(GOLD, 0.85f));
+		pen.roundRect(batch, bx + 1.1f * u, bb, 0.7f * u, 3.0f * u, 0.3f * u, tint(GOLD, 0.85f));
+		pen.roundRect(batch, bx + 2.2f * u, bb, 0.7f * u, 2.3f * u, 0.3f * u, tint(GOLD, 0.85f));
+		area(x + 4f * u, y + 13f * u, w - 8f * u, 5.6f * u, new Runnable() {
+			public void run() {
+				host.click(true);
+				hero.records();
+			}
+		});
 		button(batch, x + 6f * u, y + 3.5f * u, w - 12f * u, 7.2f * u, "Change look", ICE, true, new Runnable() {
 			public void run() {
 				host.click(true);

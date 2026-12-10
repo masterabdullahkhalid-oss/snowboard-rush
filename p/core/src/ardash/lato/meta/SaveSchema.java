@@ -119,6 +119,29 @@ public final class SaveSchema {
 		return true;
 	}
 
+	/** Add to a lifetime running total (longs, never resets); returns the new total. */
+	public static long tally(SaveStore s, String key, long add) {
+		final long v = readOr(s, key, true, 0) + Math.max(0L, add);
+		put(s, key, true, v);
+		s.flush();
+		return v;
+	}
+
+	/** Keep the larger of the stored value and {@code value} (longs). */
+	public static long peak(SaveStore s, String key, long value) {
+		final long cur = readOr(s, key, true, 0);
+		if (value > cur) {
+			put(s, key, true, value);
+			s.flush();
+		}
+		return Math.max(cur, value);
+	}
+
+	/** The stored long value of a tally/peak key, or 0. */
+	public static long tallyOf(SaveStore s, String key) {
+		return readOr(s, key, true, 0);
+	}
+
 	private SaveSchema() {
 	}
 }

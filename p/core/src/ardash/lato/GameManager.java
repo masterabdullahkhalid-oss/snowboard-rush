@@ -347,6 +347,14 @@ public class GameManager implements SODChangeListener {
 		return wallet.lifetimeCoins();
 	}
 
+	// ---- lifetime stats (for the StatsPanel); 0 until the first run completes on this save ----
+	public long getLifeRuns()     { return SaveSchema.tallyOf(store, "lifeRuns"); }
+	public long getLifeDistance() { return SaveSchema.tallyOf(store, "lifeDist"); }
+	public long getLifeTricks()   { return SaveSchema.tallyOf(store, "lifeTricks"); }
+	public long getLifePerfect()  { return SaveSchema.tallyOf(store, "lifePerfect"); }
+	public long getLifeChests()   { return SaveSchema.tallyOf(store, "lifeChests"); }
+	public int  getBestSpeedKmh() { return (int) SaveSchema.tallyOf(store, "bestSpeed"); }
+
 	public Shop getShop() {
 		return shop;
 	}
@@ -538,6 +546,13 @@ public class GameManager implements SODChangeListener {
 		week[Weekly.CHESTS] = chestsThisRun;
 		week[Weekly.SPINS] = runTrickCount;
 		weeklyDone = weekly.report(System.currentTimeMillis() / 86_400_000L, week);
+		// lifetime tallies for the stats screen (counting starts here; earlier history isn't reconstructed)
+		SaveSchema.tally(store, "lifeRuns", 1);
+		SaveSchema.tally(store, "lifeDist", distance);
+		SaveSchema.tally(store, "lifeTricks", runTrickCount);
+		SaveSchema.tally(store, "lifePerfect", perfectLandings);
+		SaveSchema.tally(store, "lifeChests", chestsThisRun);
+		SaveSchema.peak(store, "bestSpeed", getMaxSpeedKmh());
 		journeyPaid = journey.report(distance, runTrickCount, events.survived());
 		if (missionReward > 0 && ardash.lato.utils.Missions.allDone())
 			wallet.earnStars(1); // the day's three missions, once

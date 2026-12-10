@@ -1413,6 +1413,23 @@ public class GameScreen implements Screen {
 		final ardash.lato.ui.Panel shopPanel = new ardash.lato.ui.ShopPanel(gm.getShop(), gm.getWallet(), host);
 		final ardash.lato.ui.Panel dailyPanel = new ardash.lato.ui.DailyPanel(gm.getDailyGift(), gm.getWallet(), host);
 		final ardash.lato.ui.Panel helpPanel = new ardash.lato.ui.HelpPanel(gm.getWallet(), host);
+		final ardash.lato.ui.Panel statsPanel = new ardash.lato.ui.StatsPanel(gm.getWallet(), host,
+				new ardash.lato.ui.StatsPanel.Source() {
+					public String[][] rows() {
+						return new String[][] {
+								{ gm.getBestDistance() + " M", "BEST RUN" },
+								{ gm.getBestSpeedKmh() + " KM/H", "TOP SPEED" },
+								{ fmtNum(gm.getBestScore()), "BEST SCORE" },
+								{ gm.getBestCombo() + "×", "BEST COMBO" },
+								{ fmtNum(gm.getTotalCoins()), "COINS EARNED" },
+								{ fmtNum(gm.getLifeRuns()), "RUNS" },
+								{ fmtNum(gm.getLifeDistance()) + " M", "TOTAL DISTANCE" },
+								{ fmtNum(gm.getLifeTricks()), "TRICKS LANDED" },
+								{ fmtNum(gm.getLifePerfect()), "PERFECT LANDINGS" },
+								{ fmtNum(gm.getLifeChests()), "CHESTS OPENED" },
+						};
+					}
+				});
 
 		final java.util.List<ardash.lato.ui.MorePanel.Entry> entries = new java.util.ArrayList<ardash.lato.ui.MorePanel.Entry>();
 		entries.add(tile("Modes", "Time, tricks, coins", ardash.lato.ui.MorePanel.MODES,
@@ -1458,6 +1475,9 @@ public class GameScreen implements Screen {
 			public void change() {
 				openFromMore(garagePanel).run();
 			}
+			public void records() {
+				openFromMore(statsPanel).run();
+			}
 		};
 		ardash.lato.ui.Panel.mascot = new ardash.lato.ui.Panel.Mascot() {
 			public com.badlogic.gdx.graphics.g2d.TextureRegion pose() {
@@ -1468,7 +1488,7 @@ public class GameScreen implements Screen {
 				entries.toArray(new ardash.lato.ui.MorePanel.Entry[0]));
 
 		java.util.Collections.addAll(panels, morePanel, garagePanel, missionsPanel, collectionPanel, shopPanel,
-				dailyPanel, helpPanel, modesPanel);
+				dailyPanel, helpPanel, modesPanel, statsPanel);
 		layout(new HudLayout() {
 			public void apply(int w, int h) {
 				for (ardash.lato.ui.Panel p : panels)
@@ -1521,6 +1541,19 @@ public class GameScreen implements Screen {
 
 	private ardash.lato.ui.MorePanel.Entry tile(String name, String about, int icon, Color color, ardash.lato.ui.Panel panel) {
 		return new ardash.lato.ui.MorePanel.Entry(name, about, icon, color, openFromMore(panel));
+	}
+
+	/** Compact a count for the stats tiles: 1234 stays, 12345 → 12.3K, 1_200_000 → 1.2M. */
+	private static String fmtNum(long n) {
+		if (n >= 1_000_000)
+			return trimDec(n / 1_000_000.0) + "M";
+		if (n >= 10_000)
+			return trimDec(n / 1000.0) + "K";
+		return Long.toString(n);
+	}
+
+	private static String trimDec(double v) {
+		return v == Math.floor(v) ? Long.toString((long) v) : String.format(java.util.Locale.US, "%.1f", v);
 	}
 
 	private void openPage(ardash.lato.ui.Panel panel) {
