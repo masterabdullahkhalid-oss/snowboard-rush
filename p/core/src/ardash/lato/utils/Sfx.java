@@ -33,7 +33,7 @@ public final class Sfx {
 
 	/** Every semantic sound moment in the game. Wire new trigger points here. */
 	public enum Event {
-		JUMP, LAND, CRASH, TRICK, BIG_AIR, COIN, POWERUP, SHIELD, BUTTON, MILESTONE, NEAR_MISS, COUNT_TICK, HIGHSCORE
+		JUMP, LAND, CRASH, TRICK, BIG_AIR, COIN, POWERUP, SHIELD, BUTTON, MILESTONE, NEAR_MISS, COUNT_TICK, HIGHSCORE, GRIND
 	}
 
 	private static final EnumMap<Event, Sound> registry = new EnumMap<Event, Sound>(Event.class);

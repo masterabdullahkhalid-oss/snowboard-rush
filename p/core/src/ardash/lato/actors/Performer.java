@@ -158,8 +158,12 @@ public class Performer extends Group3D implements Disposable, AmbientColorChange
 	private float startedAtX = -1;
 	public Rectangle bb;
 	/** The rail currently being ground: its span in x and the top the body is pinned to. */
-	private float railX1, railX2, railY;
-	/** Metres ground on the current rail (reset each time a rail is caught) - for scoring later. */
+	private float railX1, railX2, railY, grindLastX;
+	/** Counts down after leaving a rail, so the rider does not instantly re-catch the one just left. */
+	private float grindCooldown;
+	/** True once the current grind has paid out, so it pays only once. */
+	private boolean grindAwarded;
+	/** Metres ground on the current rail (reset each time a rail is caught) - for scoring. */
 	public float grindDistance;
 	
 	public interface PerformerListener{
@@ -271,6 +275,7 @@ public class Performer extends Group3D implements Disposable, AmbientColorChange
 //			System.out.println("d : "+state);
 		super.act(delta);
 		spared = Math.max(0f, spared - delta);
+		grindCooldown = Math.max(0f, grindCooldown - delta);
 		sway(delta);
 		if (state.isStarted())
 		{
@@ -293,16 +298,21 @@ public class Performer extends Group3D implements Disposable, AmbientColorChange
 			// leave it at the beam's end, or when the rider taps (an ollie off the rail).
 			final Body body = getBody();
 			final float bx = body.getPosition().x;
-			grindDistance += getGroundSpeed() * delta;
+			grindDistance += Math.max(0f, bx - grindLastX); // the real metres ground (unit-safe)
+			grindLastX = bx;
 			if (bx >= railX2) {
+				awardGrind(); // score for the slide (before the state change)
+				grindCooldown = 0.35f;
 				setState(PlayerState.INAIR); // off the end: back into the air, keeping the forward speed
 				body.setLinearVelocity(getGroundSpeed(), 0f);
 			} else if (isUserInputDown) {
-				jump(JUMP_FORCE * boardJump * getGameScreen().gm.getPowers().jumpHeightFactor()); // ollie off
+				awardGrind(); // score, then an ollie off the rail (jump() flips the state to INAIR)
+				grindCooldown = 0.35f;
+				jump(JUMP_FORCE * boardJump * getGameScreen().gm.getPowers().jumpHeightFactor());
 			} else {
 				body.setLinearVelocity(getGroundSpeed(), 0f);
 				body.setTransform(bx, railY + PERFORMER_WIDTH / 2f, 0f);
-				setPose(Pose.RIDE);
+				setPose(Pose.DUCK); // a low, tucked grind stance
 				setRotation(0f);
 				setOriginY(0);
 			}
@@ -724,18 +734,29 @@ public class Performer extends Group3D implements Disposable, AmbientColorChange
 	 * down onto the beam. Only from the air; snaps the body onto the rail top and drives it forward from there.
 	 */
 	public void startGrind(float x1, float x2, float top) {
-		if (state != PlayerState.INAIR)
+		if (state != PlayerState.INAIR || grindCooldown > 0f)
 			return;
 		railX1 = x1;
 		railX2 = x2;
 		railY = top;
 		grindDistance = 0f;
+		grindAwarded = false;
+		grindLastX = getBody().getPosition().x;
 		setState(PlayerState.GRINDING);
 		final Body body = getBody();
 		body.setTransform(body.getPosition().x, railY + PERFORMER_WIDTH / 2f, 0f);
 		body.setLinearVelocity(getGroundSpeed(), 0f);
 		setRotation(0f);
-		setPose(Pose.RIDE);
+		setPose(Pose.DUCK);
+		ardash.lato.utils.Sfx.play(ardash.lato.utils.Sfx.Event.GRIND); // metal-on-rail hiss (silent until registered)
+	}
+
+	/** Pay out the trick score for the rail just ground, if it was a real slide. */
+	private void awardGrind() {
+		if (grindAwarded || grindDistance < 1f)
+			return;
+		grindAwarded = true;
+		getGameScreen().gm.addTrickScore(Math.max(10, Math.round(grindDistance * 15f)), "GRIND");
 	}
 	
 	/**
