@@ -48,6 +48,9 @@ public class ModesPanel extends Panel {
 		final int n = RunGoal.NAME.length;
 		final float cw = Math.min(36f * u, (w - gap * (n + 1)) / n), ch = 63f * u;
 		final float left = (w - n * cw - (n - 1) * gap) * 0.5f, y = h - 19f * u - ch;
+		final int mastered = RunGoal.masteredCount(store);
+		centred(batch, mastered + " / " + n + " MODES MASTERED", w * 0.5f, h - 16f * u, 2.3f * u,
+				tint(GOLD, mastered >= n ? 1f : 0.82f));
 		for (int i = 0; i < RunGoal.NAME.length; i++) {
 			final int mode = i;
 			final float x = left + i * (cw + gap), mid = x + cw * 0.5f, my = y + ch - 14f * u;
@@ -55,6 +58,11 @@ public class ModesPanel extends Panel {
 			rays(batch, mid, my, 13f * u, ACCENT[i], 0.07f);
 			medal(batch, mid, my, 18f * u, ACCENT[i]);
 			icon(batch, mode, mid, my, 5.4f * u, ACCENT[i]);
+			if (RunGoal.mastered(store, mode)) { // a gold star pinned to the medal once the mode is mastered
+				final float sx = mid + 7.5f * u, sy = my + 7.5f * u;
+				star(batch, sx, sy, 3.9f * u, tint(NIGHT, 0.85f));
+				star(batch, sx, sy, 3.1f * u, tint(GOLD, 1f));
+			}
 			centred(batch, RunGoal.NAME[i], mid, y + 33f * u, 3.6f * u, tint(WHITE, 1f));
 			centred(batch, RunGoal.ABOUT[i], mid, y + 28.5f * u, 1.9f * u, tint(ACCENT[i], 1f));
 
@@ -62,7 +70,9 @@ public class ModesPanel extends Panel {
 			glass(batch, x + 2.5f * u, y + 14f * u, cw - 5f * u, 11f * u);
 			if (mode == RunGoal.ZEN) {
 				centred(batch, "No score, no menus", mid, y + 20.5f * u, 2f * u, tint(WHITE, 1f));
-				centred(batch, "A fall starts anew", mid, y + 16.5f * u, 1.8f * u, tint(WHITE, 0.65f));
+				final int zbest = RunGoal.best(store, mode);
+				centred(batch, zbest > 0 ? "Longest " + zbest + " m" : "A fall starts anew", mid, y + 16.5f * u,
+						1.8f * u, zbest > 0 ? tint(GOLD, 0.9f) : tint(WHITE, 0.65f));
 			} else if (mode == RunGoal.ENDLESS) {
 				final int best = ardash.lato.meta.SaveSchema.bestDistance(store);
 				if (best > 0) {
@@ -75,8 +85,10 @@ public class ModesPanel extends Panel {
 				}
 			} else {
 				centred(batch, RunGoal.of(mode, wins).ask(), mid, y + 20.5f * u, 2.1f * u, tint(WHITE, 1f));
-				centred(batch, "+" + RunGoal.REWARD_COINS + " coins   Won " + wins, mid, y + 16.5f * u, 1.9f * u,
-						tint(GOLD, 1f));
+				final int rec = RunGoal.best(store, mode);
+				final String recLabel = rec <= 0 ? "+" + RunGoal.REWARD_COINS + " coins"
+						: "Best " + rec + (mode == RunGoal.TRICK ? " pts" : mode == RunGoal.COLLECT ? "" : " m");
+				centred(batch, recLabel + "   Won " + wins, mid, y + 16.5f * u, 1.9f * u, tint(GOLD, 1f));
 			}
 			button(batch, x + 3f * u, y + 3.5f * u, cw - 6f * u, 8f * u, "Ride", mode == RunGoal.ENDLESS || mode == RunGoal.ZEN ? ICE : GOLD, true,
 					new Runnable() {

@@ -91,4 +91,41 @@ public final class RunGoal {
 		wallet.earnStars(stars);
 		return stars;
 	}
+
+	// --- per-mode records & mastery ---------------------------------------------------------------
+	private static final String[] BEST = { "bestEndless", "bestTime", "bestTrick", "bestCoin", "bestZen" };
+	/** The record a mode is "mastered" at: distance m (Endless/Time/Zen), trick points (Trick), coins (Collect). */
+	public static final int[] MASTERY = { 3000, 1200, 500, 50, 2000 };
+
+	/** This mode's best result: best distance (Endless/Time/Zen), best trick score (Trick), most coins (Collect). */
+	public static int best(SaveStore s, int mode) {
+		if (mode == ENDLESS)
+			return SaveSchema.bestDistance(s); // the canonical best distance, already raised by every run
+		return (int) SaveSchema.readOr(s, BEST[mode], false, 0);
+	}
+
+	/** Fold a finished run into its mode's record (Endless rides on the global best distance instead). */
+	public static void recordBest(SaveStore s, int mode, int distance, int coins, int score) {
+		if (mode == ENDLESS || mode < 0 || mode >= NAME.length)
+			return;
+		final int value = mode == TRICK ? score : mode == COLLECT ? coins : distance;
+		if (value > (int) SaveSchema.readOr(s, BEST[mode], false, 0)) {
+			SaveSchema.put(s, BEST[mode], false, value);
+			s.flush();
+		}
+	}
+
+	/** True once this mode's record clears its mastery target. */
+	public static boolean mastered(SaveStore s, int mode) {
+		return best(s, mode) >= MASTERY[mode];
+	}
+
+	/** How many of the modes have been mastered. */
+	public static int masteredCount(SaveStore s) {
+		int c = 0;
+		for (int m = 0; m < NAME.length; m++)
+			if (mastered(s, m))
+				c++;
+		return c;
+	}
 }

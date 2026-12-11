@@ -556,6 +556,8 @@ public class GameManager implements SODChangeListener {
 		// lifetime-milestone badges (reads the totals just written above; unlock persists + toasts best-effort)
 		ardash.lato.utils.Achievements.onLifetime(getLifeRuns(), getLifeDistance(), getLifeTricks(),
 				getLifePerfect(), getLifeChests(), getGameScreen());
+		// per-mode record for the mode just played (Endless rides on the global best distance)
+		RunGoal.recordBest(store, nextMode, distance, coins, runScore);
 		journeyPaid = journey.report(distance, runTrickCount, events.survived());
 		if (missionReward > 0 && ardash.lato.utils.Missions.allDone())
 			wallet.earnStars(1); // the day's three missions, once
