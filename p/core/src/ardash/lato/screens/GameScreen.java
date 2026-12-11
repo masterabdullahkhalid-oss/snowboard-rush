@@ -1025,7 +1025,11 @@ public class GameScreen implements Screen {
 		// player's best distance when they have one. Self-positioning (top-centre) + self-timed; touch-disabled;
 		// only before a run starts, and respects the living-title idle fade (menuFade). ---
 		final float[] greetT = { 0f };
-		final String greetBest = gm.getBestDistance() > 0 ? (" · Best: " + gm.getBestDistance() + " m") : "";
+		final int greetDist = gm.getBestDistance();
+		final String greetBest = greetDist > 0
+				? (" · Best: " + greetDist + " m · "
+						+ ardash.lato.meta.Rules.RANK_NAMES[ardash.lato.meta.Rules.rankTier(greetDist)])
+				: "";
 		final Label greet = new ShadowLabel(ardash.lato.utils.Txt.get("greeting", "Welcome, rider!") + greetBest, A.LabelStyleAsset.SMALL_TEXT.style) {
 			public void act(float delta) {
 				super.act(delta);
