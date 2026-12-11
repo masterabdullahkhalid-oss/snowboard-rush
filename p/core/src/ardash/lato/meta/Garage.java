@@ -32,8 +32,8 @@ public final class Garage {
 	public static final float JUMP_BONUS = 0.09f, SPEED_BONUS = 0.06f, SPIN_BONUS = 0.25f, GRIP_DEGREES = 12f,
 			MAGNET_METRES = 2.2f, ORB_BONUS = 0.4f;
 
-	public static final String[] RIDER_NAME = { "Lato", "Mira", "Kai", "Nova" };
-	private static final int[] RIDER_STARS = { 0, 3, 6, 10 };
+	public static final String[] RIDER_NAME = { "Lato", "Mira", "Kai", "Nova", "Neve" };
+	private static final int[] RIDER_STARS = { 0, 3, 6, 10, 15 };
 
 	public static final String[] TRAIL_NAME = { "Powder", "Gold", "Cyan", "Rose", "Snow white", "Aurora" };
 	public static final int TRAIL_CLASSIC = 0, TRAIL_GOLD = 1, TRAIL_CYAN = 2, TRAIL_ROSE = 3, TRAIL_WHITE = 4,

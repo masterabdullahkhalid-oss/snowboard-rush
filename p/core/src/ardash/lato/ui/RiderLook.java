@@ -23,7 +23,8 @@ public final class RiderLook {
 			{ new Color(0xbc6d56ff), new Color(0xa83c40ff) },
 			{ new Color(0x2fb7a8ff), new Color(0x167a78ff) },
 			{ new Color(0xe9ae2cff), new Color(0xc26a14ff) },
-			{ new Color(0x8f6fe0ff), new Color(0x5b3aa8ff) } };
+			{ new Color(0x8f6fe0ff), new Color(0x5b3aa8ff) },
+			{ new Color(0x3d8ef0ff), new Color(0x2159b0ff) } };
 	/** The colour of each snowboard; the first is the art as drawn. */
 	public static final Color[] BOARD = { new Color(0x473a2eff), new Color(0x4fd6ffff), new Color(0xff5a2aff),
 			new Color(0x35e08aff), new Color(0xd65cffff), new Color(0xffd23eff) };

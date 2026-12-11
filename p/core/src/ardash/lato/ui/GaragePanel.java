@@ -54,7 +54,7 @@ public class GaragePanel extends Panel {
 	private void arrange() {
 		final float w = getWidth(), h = getHeight();
 		final int n = Garage.count(shelf);
-		final int columns = n == 4 ? 4 : 3, rows = n == 4 ? 1 : 2;
+		final int columns = n <= 5 ? n : 3, rows = n <= 5 ? 1 : 2;
 		final float gap = 2.5f * u;
 		final float cw = Math.min(50f * u, (w - gap * (columns + 1)) / columns);
 		final float ch = rows == 1 ? 52f * u : 30f * u;
