@@ -240,6 +240,8 @@ public class GaragePanel extends Panel {
 	}
 
 	private void trail(Batch batch, int i, Rectangle r, float a) {
+		text(batch, Garage.TRAIL_ABOUT[i], r.x + 2f * u, r.y + r.height - 8.8f * u, 2.1f * u,
+				c.set(1f, 1f, 1f, 0.65f * a));
 		final float x0 = r.x + 4f * u, x1 = r.x + r.width - 8f * u, mid = r.y + 16f * u;
 		for (int k = 0; k < 22; k++) {
 			final float t = k / 21f;

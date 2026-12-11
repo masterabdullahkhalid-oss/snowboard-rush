@@ -38,6 +38,8 @@ public final class Garage {
 	private static final int[] RIDER_STARS = { 0, 3, 6, 10, 15 };
 
 	public static final String[] TRAIL_NAME = { "Powder", "Gold", "Cyan", "Rose", "Snow white", "Aurora" };
+	public static final String[] TRAIL_ABOUT = { "Soft and classic", "A rich glow", "Cool and clean",
+			"A warm blush", "Pure as snow", "Northern lights" };
 	public static final int TRAIL_CLASSIC = 0, TRAIL_GOLD = 1, TRAIL_CYAN = 2, TRAIL_ROSE = 3, TRAIL_WHITE = 4,
 			TRAIL_AURORA = 5;
 	public static final int TRAIL_PRICE = 800;
