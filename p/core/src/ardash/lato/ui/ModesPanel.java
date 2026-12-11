@@ -64,8 +64,15 @@ public class ModesPanel extends Panel {
 				centred(batch, "No score, no menus", mid, y + 20.5f * u, 2f * u, tint(WHITE, 1f));
 				centred(batch, "A fall starts anew", mid, y + 16.5f * u, 1.8f * u, tint(WHITE, 0.65f));
 			} else if (mode == RunGoal.ENDLESS) {
-				centred(batch, "No finish line", mid, y + 20.5f * u, 2.2f * u, tint(WHITE, 1f));
-				centred(batch, "Best distance counts", mid, y + 16.5f * u, 1.8f * u, tint(WHITE, 0.65f));
+				final int best = ardash.lato.meta.SaveSchema.bestDistance(store);
+				if (best > 0) {
+					centred(batch, "Best " + best + " m", mid, y + 20.5f * u, 2.2f * u, tint(WHITE, 1f));
+					centred(batch, "Rank: " + ardash.lato.meta.Rules.RANK_NAMES[ardash.lato.meta.Rules.rankTier(best)],
+							mid, y + 16.5f * u, 1.8f * u, tint(GOLD, 0.9f));
+				} else {
+					centred(batch, "No finish line", mid, y + 20.5f * u, 2.2f * u, tint(WHITE, 1f));
+					centred(batch, "Best distance counts", mid, y + 16.5f * u, 1.8f * u, tint(WHITE, 0.65f));
+				}
 			} else {
 				centred(batch, RunGoal.of(mode, wins).ask(), mid, y + 20.5f * u, 2.1f * u, tint(WHITE, 1f));
 				centred(batch, "+" + RunGoal.REWARD_COINS + " coins   Won " + wins, mid, y + 16.5f * u, 1.9f * u,
