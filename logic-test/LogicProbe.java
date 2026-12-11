@@ -494,6 +494,28 @@ public class LogicProbe {
 		check("coins every win", 200L, w.coins());
 		check("wins counted", 2, RunGoal.wins(store, RunGoal.TIME));
 
+		// --- mode mastery: per-mode records, the mastered flag, and the one-time star rewards ---
+		final MemoryStore ms = new MemoryStore();
+		SaveSchema.open(ms);
+		check("fresh: time not mastered", false, RunGoal.mastered(ms, RunGoal.TIME));
+		check("fresh: nothing to claim", false, RunGoal.claimMastery(ms, RunGoal.TIME));
+		RunGoal.recordBest(ms, RunGoal.TIME, 1200, 0, 0);
+		check("1200 m masters time trial", true, RunGoal.mastered(ms, RunGoal.TIME));
+		check("the record is kept", 1200, RunGoal.best(ms, RunGoal.TIME));
+		RunGoal.recordBest(ms, RunGoal.TIME, 900, 0, 0);
+		check("a weaker run does not lower it", 1200, RunGoal.best(ms, RunGoal.TIME));
+		check("first mastery pays", true, RunGoal.claimMastery(ms, RunGoal.TIME));
+		check("it pays only once", false, RunGoal.claimMastery(ms, RunGoal.TIME));
+		check("one of five mastered", 1, RunGoal.masteredCount(ms));
+		check("no grand reward yet", false, RunGoal.claimGrandMastery(ms));
+		RunGoal.recordBest(ms, RunGoal.TRICK, 0, 0, 500); // trick mastery is by score
+		RunGoal.recordBest(ms, RunGoal.COLLECT, 0, 50, 0); // coin rush by coins
+		RunGoal.recordBest(ms, RunGoal.ZEN, 2000, 0, 0); // zen by distance
+		SaveSchema.raise(ms, SaveSchema.BEST_DISTANCE, 3000); // endless rides on the global best
+		check("all five mastered", 5, RunGoal.masteredCount(ms));
+		check("grand reward pays", true, RunGoal.claimGrandMastery(ms));
+		check("grand pays only once", false, RunGoal.claimGrandMastery(ms));
+
 		final Weekly weekly = new Weekly(store, w);
 		check("a week starts on Monday", true, Weekly.week(4) != Weekly.week(3) && Weekly.week(4) == Weekly.week(10));
 		check("seven days on a Monday", 7, Weekly.daysLeft(4));

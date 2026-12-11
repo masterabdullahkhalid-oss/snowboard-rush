@@ -558,6 +558,16 @@ public class GameManager implements SODChangeListener {
 				getLifePerfect(), getLifeChests(), getGameScreen());
 		// per-mode record for the mode just played (Endless rides on the global best distance)
 		RunGoal.recordBest(store, nextMode, distance, coins, runScore);
+		// mode-mastery rewards: clearing a mode's target banks stars once; mastering all five pays a grand bonus
+		for (int m = 0; m < RunGoal.NAME.length; m++)
+			if (RunGoal.claimMastery(store, m)) {
+				wallet.earnStars(RunGoal.MASTERY_STARS);
+				getGameScreen().showTrickPopup(RunGoal.NAME[m] + " mastered!  +" + RunGoal.MASTERY_STARS + " stars");
+			}
+		if (RunGoal.claimGrandMastery(store)) {
+			wallet.earnStars(RunGoal.GRAND_STARS);
+			getGameScreen().showTrickPopup("All modes mastered — Grand Master!  +" + RunGoal.GRAND_STARS + " stars");
+		}
 		journeyPaid = journey.report(distance, runTrickCount, events.survived());
 		if (missionReward > 0 && ardash.lato.utils.Missions.allDone())
 			wallet.earnStars(1); // the day's three missions, once

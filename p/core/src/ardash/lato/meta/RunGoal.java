@@ -128,4 +128,27 @@ public final class RunGoal {
 				c++;
 		return c;
 	}
+
+	/** Stars paid for mastering one mode, and the bonus for mastering them all. */
+	public static final int MASTERY_STARS = 2, GRAND_STARS = 10;
+	private static final String[] MASTERY_CLAIMED = { "mcEndless", "mcTime", "mcTrick", "mcCoin", "mcZen" };
+	private static final String GRAND_CLAIMED = "mcGrand";
+
+	/** If this mode is now mastered and its reward unclaimed, bank the claim and return true (pay the stars). */
+	public static boolean claimMastery(SaveStore s, int mode) {
+		if (!mastered(s, mode) || SaveSchema.readOr(s, MASTERY_CLAIMED[mode], false, 0) != 0)
+			return false;
+		SaveSchema.put(s, MASTERY_CLAIMED[mode], false, 1);
+		s.flush();
+		return true;
+	}
+
+	/** True once, when every mode is mastered and the grand reward has not yet been taken. */
+	public static boolean claimGrandMastery(SaveStore s) {
+		if (masteredCount(s) < NAME.length || SaveSchema.readOr(s, GRAND_CLAIMED, false, 0) != 0)
+			return false;
+		SaveSchema.put(s, GRAND_CLAIMED, false, 1);
+		s.flush();
+		return true;
+	}
 }
