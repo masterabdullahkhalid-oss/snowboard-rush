@@ -143,6 +143,16 @@ public class PhysProbe implements com.badlogic.gdx.physics.box2d.ContactListener
 	static boolean fellIntoAbyss = false; // check 3: crossed the death line over the gap
 	static float fellAtX = -1f;
 
+	// ==== (C1) grind-rail scenario: a straight elevated rail the body lands on and grinds along ====
+	static final float RAIL_X1 = 20f, RAIL_X2 = 45f, RAIL_Y = 1.2f; // the rail: flat, elevated over the ground
+	static boolean grind = false;         // this run is the grind scenario (flat ground throughout, plus the rail)
+	static boolean grinding = false;      // mirrors PlayerState.GRINDING
+	static boolean enteredGrind = false;  // check 8: the body actually caught the rail
+	static float grindDist = 0f;          // how far it rode the rail
+	static boolean grindLandedAfter = false; // check 9: it left the rail and landed back on the ground (no crash)
+	static boolean tapDrop = false;       // check 10: a tap drops off the rail early
+	static float tapDropX = 0f;
+
 	/** Ride one scenario from the start; leaves the measurements in the fields. */
 	static void run(float rideSpeed, float boost, float jumps, boolean onHills) {
 		speed = rideSpeed;
@@ -159,12 +169,22 @@ public class PhysProbe implements com.badlogic.gdx.physics.box2d.ContactListener
 		slowFrames = 0;
 		jumpedLanded = fellIntoAbyss = false;
 		flatSpeedSum = flatSpeedFrames = 0f;
+		grinding = enteredGrind = grindLandedAfter = false;
+		grindDist = 0f;
+		if (grind) {
+			jumped = true; // the grind scenario does not use the test jump
+		}
 
 		world = new World(new Vector2(0f, -GRAVITY), true);
 		world.setContactListener(new PhysProbe());
 
 		buildGroundBodies();
 		createPerformerBody();
+		if (grind) {
+			// start just before the rail, a touch above it, moving at game speed so it descends onto the rail
+			onGround = false;
+			body.setLinearVelocity(speed, 0f);
+		}
 
 		final float dt = 1f / 60f;
 		for (int frame = 0; frame < 60 * 90; frame++) {
@@ -234,7 +254,23 @@ public class PhysProbe implements com.badlogic.gdx.physics.box2d.ContactListener
 				+ "stuck frames %d  -> %s%n", boardRatio, MAX_SPEED * BOARD_SPEED * TURBO_BOOST, body.getPosition().x,
 				deepest, slowFrames, ok7 ? "PASS" : "FAIL");
 
-		boolean ok = ok1 && ok2 && ok3 && ok4 && ok5 && ok6 && ok7;
+		// ---- (C1) grind rail ----
+		grind = true;
+		tapDrop = false;
+		run(MIN_SPEED, 1f, 1f, false);
+		boolean ok8 = enteredGrind && grindDist >= 20f && grindLandedAfter;
+		System.out.printf("  [check 8] caught the rail, ground it and landed: entered=%s, rode %.1f m, landed=%s  -> %s%n",
+				enteredGrind, grindDist, grindLandedAfter, ok8 ? "PASS" : "FAIL");
+		tapDrop = true;
+		tapDropX = 33f;
+		run(MIN_SPEED, 1f, 1f, false);
+		boolean ok9 = enteredGrind && grindDist >= 10f && grindDist < 20f && grindLandedAfter;
+		System.out.printf("  [check 9] a tap drops off the rail early: rode %.1f m (want 10-20), landed=%s  -> %s%n",
+				grindDist, grindLandedAfter, ok9 ? "PASS" : "FAIL");
+		grind = false;
+		tapDrop = false;
+
+		boolean ok = ok1 && ok2 && ok3 && ok4 && ok5 && ok6 && ok7 && ok8 && ok9;
 		System.out.println(ok ? "RESULT: ALL CHECKS PASSED" : "RESULT: CHECKS FAILED");
 		System.exit(ok ? 0 : 1);
 	}
@@ -244,6 +280,32 @@ public class PhysProbe implements com.badlogic.gdx.physics.box2d.ContactListener
 		final Vector2 pos = body.getPosition();
 		final float x = pos.x;
 		turbo = turbo < turboTarget ? Math.min(turboTarget, turbo + (TURBO_BOOST - 1f) * dt) : turboTarget;
+
+		// (C1) grind rail: catch the straight rail while airborne, then ride it until the end or a tap.
+		// Driving is the tangent correction to game speed with NO ground-press (a straight rail needs none);
+		// off the end or on a tap the body goes back into the air and falls to the ground.
+		if (grind) {
+			if (!grinding && !enteredGrind && !onGround && x >= RAIL_X1 && x <= RAIL_X2
+					&& (pos.y - R) <= RAIL_Y + 0.15f && body.getLinearVelocity().y <= 0f) {
+				grinding = true;
+				enteredGrind = true;
+				body.setTransform(x, RAIL_Y + R, 0f);
+				body.setLinearVelocity(speed, 0f);
+			}
+			if (grinding) {
+				grindDist += speed * dt;
+				if (x >= RAIL_X2 || (tapDrop && x >= tapDropX)) {
+					grinding = false;
+					onGround = false;
+					timeInAir = 0f;
+					body.setLinearVelocity(speed, 0f);
+				} else {
+					body.setLinearVelocity(speed, 0f);
+					body.setTransform(x, RAIL_Y + R, 0f);
+				}
+				return;
+			}
+		}
 
 		if (onGround) {
 			// terrain angle under the body (mirrors WaveDrawer.getAngleAtX -> 0..360)
@@ -316,6 +378,12 @@ public class PhysProbe implements com.badlogic.gdx.physics.box2d.ContactListener
 			}
 			return;
 		}
+		if (grind) {
+			if (!grinding && onGround && pos.x > RAIL_X2) {
+				grindLandedAfter = true;
+			}
+			return;
+		}
 		// actual speed once turbo is fully up
 		if (onGround && pos.x > JUMP_X && pos.x < EDGE_X - 2f) {
 			flatSpeedSum += body.getLinearVelocity().x;
@@ -369,6 +437,9 @@ public class PhysProbe implements com.badlogic.gdx.physics.box2d.ContactListener
 		if (hills) {
 			return hillHeight(x);
 		}
+		if (grind) {
+			return 0f; // the grind course is flat ground throughout (the rail is handled kinematically)
+		}
 		if (x < EDGE_X) {
 			return 0f; // flat ground
 		}
@@ -397,6 +468,11 @@ public class PhysProbe implements com.badlogic.gdx.physics.box2d.ContactListener
 			for (float x = 0f; x <= HILLS_END + 60f; x += DRAW_STEPS) {
 				addPoint(pp, x, hillHeight(x));
 			}
+		} else if (grind) {
+			// flat ground all the way: the body rides in, rides the rail (kinematic), lands and rides out
+			for (float x = 0f; x <= FAR_X + 50f; x += DRAW_STEPS) {
+				addPoint(pp, x, 0f);
+			}
 		} else {
 		// surface points for the flat ground, sampled every DRAW_STEPS
 		for (float x = 0f; x <= EDGE_X; x += DRAW_STEPS) {
@@ -413,8 +489,8 @@ public class PhysProbe implements com.badlogic.gdx.physics.box2d.ContactListener
 			if (x2 <= x1) {
 				continue;
 			}
-			// skip any quad that would span the gap (no floor in the canyon)
-			if (!hills && x1 < FAR_X && x2 > EDGE_X) {
+			// skip any quad that would span the gap (no floor in the canyon); the grind course is all floor
+			if (!hills && !grind && x1 < FAR_X && x2 > EDGE_X) {
 				continue;
 			}
 			BodyDef bd = new BodyDef();
@@ -455,7 +531,10 @@ public class PhysProbe implements com.badlogic.gdx.physics.box2d.ContactListener
 	static void createPerformerBody() {
 		BodyDef bodyDef = new BodyDef();
 		bodyDef.type = BodyType.DynamicBody;
-		bodyDef.position.set(START_X, R);
+		if (grind)
+			bodyDef.position.set(RAIL_X1 - 2f, RAIL_Y + R + 0.25f); // above the rail, falling onto it
+		else
+			bodyDef.position.set(START_X, R);
 		bodyDef.fixedRotation = true;
 		body = world.createBody(bodyDef);
 		body.setLinearDamping(0.001f);
