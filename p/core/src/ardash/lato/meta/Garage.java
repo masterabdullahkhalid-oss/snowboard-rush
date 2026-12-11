@@ -33,6 +33,8 @@ public final class Garage {
 			MAGNET_METRES = 2.2f, ORB_BONUS = 0.4f;
 
 	public static final String[] RIDER_NAME = { "Lato", "Mira", "Kai", "Nova", "Neve" };
+	public static final String[] RIDER_ABOUT = { "Started it all", "Calm on steeps", "Sunset chaser",
+			"Owns the night", "Born in blue" };
 	private static final int[] RIDER_STARS = { 0, 3, 6, 10, 15 };
 
 	public static final String[] TRAIL_NAME = { "Powder", "Gold", "Cyan", "Rose", "Snow white", "Aurora" };

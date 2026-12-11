@@ -226,6 +226,8 @@ public class GaragePanel extends Panel {
 	}
 
 	private void rider(Batch batch, int i, Rectangle r, float a) {
+		text(batch, Garage.RIDER_ABOUT[i], r.x + 2f * u, r.y + r.height - 8.8f * u, 2.1f * u,
+				c.set(1f, 1f, 1f, 0.65f * a));
 		final float size = Math.min(r.width - 4f * u, r.height - 18f * u);
 		final float x = r.x + (r.width - size) * 0.5f, y = r.y + 10f * u;
 		final Color jacket = RiderLook.jacket(i);
