@@ -157,6 +157,10 @@ public class Performer extends Group3D implements Disposable, AmbientColorChange
 	private float spared;
 	private float startedAtX = -1;
 	public Rectangle bb;
+	/** The rail currently being ground: its span in x and the top the body is pinned to. */
+	private float railX1, railX2, railY;
+	/** Metres ground on the current rail (reset each time a rail is caught) - for scoring later. */
+	public float grindDistance;
 	
 	public interface PerformerListener{
 		void onPositionChange(float newX, float newY);
@@ -279,6 +283,29 @@ public class Performer extends Group3D implements Disposable, AmbientColorChange
 		
 		if (state == PlayerState.DROPPED) {
 			// he fell into a canyon: let the physics body keep falling, the sprite just follows
+			syncWithBody();
+			return;
+		}
+
+		if (state == PlayerState.GRINDING) {
+			// sliding a rail: lock to the beam and drive forward at game speed, no ground-press
+			// (a straight rail has no convexity, so pinning to it is safe - validated in phys-test).
+			// leave it at the beam's end, or when the rider taps (an ollie off the rail).
+			final Body body = getBody();
+			final float bx = body.getPosition().x;
+			grindDistance += getGroundSpeed() * delta;
+			if (bx >= railX2) {
+				setState(PlayerState.INAIR); // off the end: back into the air, keeping the forward speed
+				body.setLinearVelocity(getGroundSpeed(), 0f);
+			} else if (isUserInputDown) {
+				jump(JUMP_FORCE * boardJump * getGameScreen().gm.getPowers().jumpHeightFactor()); // ollie off
+			} else {
+				body.setLinearVelocity(getGroundSpeed(), 0f);
+				body.setTransform(bx, railY + PERFORMER_WIDTH / 2f, 0f);
+				setPose(Pose.RIDE);
+				setRotation(0f);
+				setOriginY(0);
+			}
 			syncWithBody();
 			return;
 		}
@@ -690,6 +717,25 @@ public class Performer extends Group3D implements Disposable, AmbientColorChange
 						Actions3D.scaleTo(0.86f, 1.22f, 1f, 0.09f, Interpolation.pow2Out),
 						Actions3D.scaleTo(1f, 1f, 1f, 0.14f)));
 		}
+	}
+
+	/**
+	 * Catch a rail and start grinding it. Called by {@link ardash.lato.actors3.Rail} when the rider is coming
+	 * down onto the beam. Only from the air; snaps the body onto the rail top and drives it forward from there.
+	 */
+	public void startGrind(float x1, float x2, float top) {
+		if (state != PlayerState.INAIR)
+			return;
+		railX1 = x1;
+		railX2 = x2;
+		railY = top;
+		grindDistance = 0f;
+		setState(PlayerState.GRINDING);
+		final Body body = getBody();
+		body.setTransform(body.getPosition().x, railY + PERFORMER_WIDTH / 2f, 0f);
+		body.setLinearVelocity(getGroundSpeed(), 0f);
+		setRotation(0f);
+		setPose(Pose.RIDE);
 	}
 	
 	/**

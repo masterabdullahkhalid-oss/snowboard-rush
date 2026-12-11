@@ -7,6 +7,7 @@ import com.badlogic.gdx.utils.Pools;
 import ardash.gdx.scenes.scene3d.Actor3D.Tag;
 import ardash.lato.actors3.Farmhouse;
 import ardash.lato.actors3.Prop;
+import ardash.lato.actors3.Rail;
 import ardash.lato.actors3.Spruce;
 import ardash.lato.actors3.Stone;
 import ardash.lato.meta.World;
@@ -56,6 +57,11 @@ public class HomeHill extends Section {
 		Stone stone = new Stone(2); // index 2 is the stone on the initial screen
 		stone.setPosition(12.8f, 2.8f);
 		surroundingItems.add(stone);
+
+		// a grind rail over the home flat: jump and land on it to slide (C1)
+		Rail rail = new Rail(16f);
+		rail.setPosition(14f, 3.3f);
+		surroundingItems.add(rail);
 
 		// life on the doorstep: a fire with the dog beside it, and further along a snowman and sheep
 		live(World.CAMPFIRE, 16.5f);

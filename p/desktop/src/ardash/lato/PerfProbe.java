@@ -129,17 +129,29 @@ final class PerfProbe extends LatoGame {
 			: System.getProperty("lato.probe.taps").split(";");
 	private int step;
 
+	private boolean scrHeld; // a scripted press is down, waiting to be released
+
 	private void scripted(InputProcessor in) {
 		if (in == null || step >= script.length)
 			return;
 		final String[] t = script[step].split(",");
-		if ((System.nanoTime() - start) / 1e9f < Float.parseFloat(t[0]))
-			return;
 		final int x = (int) (Gdx.graphics.getWidth() * Float.parseFloat(t[1]));
 		final int y = (int) (Gdx.graphics.getHeight() * Float.parseFloat(t[2]));
+		final float now = (System.nanoTime() - start) / 1e9f;
+		if (scrHeld) {
+			// hold each press briefly before releasing it, so it reads as a real tap
+			// (an instant down+up in one frame never lets the on-ground jump see the input)
+			if (now >= Float.parseFloat(t[0]) + 0.12f) {
+				in.touchUp(x, y, 0, Input.Buttons.LEFT);
+				scrHeld = false;
+				step++;
+			}
+			return;
+		}
+		if (now < Float.parseFloat(t[0]))
+			return;
 		in.touchDown(x, y, 0, Input.Buttons.LEFT);
-		in.touchUp(x, y, 0, Input.Buttons.LEFT);
-		step++;
+		scrHeld = true;
 	}
 
 	/** One short press right of the centre, clear of the menu and pause buttons. */
