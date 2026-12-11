@@ -85,6 +85,10 @@ public final class Settings {
 	/** True when extra decorative particles (sparkle, bursts) should be drawn. */
 	public static boolean particlesEnabled() { return getQuality() >= QUALITY_MEDIUM; }
 
+	/** C7: safe-zone rotation guide ring drawn around the performer while airborne. On by default to help newcomers. */
+	public static boolean isSafeZoneVisible() { return prefs().getBoolean("safeZone", true); }
+	public static void setSafeZoneVisible(boolean on) { prefs().putBoolean("safeZone", on); prefs().flush(); }
+
 	private static float clamp01(float v) { return v < 0f ? 0f : (v > 1f ? 1f : v); }
 
 	private Settings() {}

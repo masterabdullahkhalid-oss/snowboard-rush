@@ -82,6 +82,8 @@ public class GameManager implements SODChangeListener {
 	private int runTrickCount;   // number of scored tricks this run (for daily missions)
 	private int comboCount;      // 0 = no active chain; multiplier = max(1, comboCount)
 	private float comboTimer;    // counts down; when it hits 0 the chain is broken
+	/** C4: consecutive near-misses this run; resets on landing/crash. */
+	private int nearMissChain;
 	// --- live speed telemetry (this run) — fed from the real body speed each frame (never faked) ---
 	private final Rules.SpeedStats speedStats = new Rules.SpeedStats();
 
@@ -102,6 +104,7 @@ public class GameManager implements SODChangeListener {
 		perfectLandings = 0;
 		comboCount = 0;
 		comboTimer = 0f;
+		nearMissChain = 0;
 		speedStats.reset();
 		powers.clear();
 		gemsAtStart = wallet.gems();
@@ -235,6 +238,23 @@ public class GameManager implements SODChangeListener {
 
 	public int getPerfectLandings() {
 		return perfectLandings;
+	}
+
+	/** C4: Register a near-miss; awards chain bonus every 3rd consecutive miss. Call resetNearMissChain() on land/crash. */
+	public void countNearMiss() {
+		nearMissChain++;
+		int pts = 30;
+		String label = "CLOSE";
+		if (nearMissChain % 3 == 0) {
+			pts = 80;
+			label = "CLOSE ×" + nearMissChain + "!";
+		}
+		addTrickScore(pts, label);
+	}
+
+	/** Reset the near-miss chain on landing or crash (new jump resets it too). */
+	public void resetNearMissChain() {
+		nearMissChain = 0;
 	}
 
 	public int getRunScore() {

@@ -74,8 +74,8 @@ public class Stone extends Image3D implements CollidingTerrainItem , Poolable{
 			final float clearance = p.bb.y - getY();
 			if (dx < 1.0f && clearance > 0.1f && clearance < 1.3f) {
 				nearMissed = true;
-				// near-miss bonus: scores + chains the combo + shows a "CLOSE" popup
-				getGameScreen().gm.addTrickScore(30, "CLOSE");
+				// near-miss bonus: C4 chain counter awards scaling points (30 flat → 80 on every 3rd)
+				getGameScreen().gm.countNearMiss();
 				ardash.lato.utils.Sfx.play(ardash.lato.utils.Sfx.Event.NEAR_MISS); // whoosh on a close call
 
 			}

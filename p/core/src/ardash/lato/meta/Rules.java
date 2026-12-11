@@ -215,6 +215,32 @@ public final class Rules {
 	/** Landing this close to the slope's angle (degrees) is perfect. */
 	public static final float PERFECT_ANGLE = 12f;
 	public static final int PERFECT_BONUS = 50;
+	/** Landing within this many degrees is "good" (not perfect, but no special message). */
+	public static final float GOOD_ANGLE = 28f;
+
+	// --- grab tricks (C2) ----------------------------------------------------------
+	/** Points for each grab type (Nose / Indy / Method). */
+	public static final int GRAB_NOSE_POINTS   = 50;
+	public static final int GRAB_INDY_POINTS   = 70;
+	public static final int GRAB_METHOD_POINTS = 90;
+	/** Time-in-air thresholds (seconds) for grab classification: early=Nose, mid=Indy, late=Method. */
+	public static final float GRAB_NOSE_MAX = 0.35f;
+	public static final float GRAB_INDY_MAX = 0.75f;
+	/** Minimum air-time before a grab is credited (avoids hair-trigger grabs on tiny hops). */
+	public static final float GRAB_MIN_AIR = 0.15f;
+
+	/** Classify a grab by time already spent in the air; returns null if too early to grab. */
+	public static String grabType(float timeInAir) {
+		if (timeInAir < GRAB_MIN_AIR) return null;
+		if (timeInAir < GRAB_NOSE_MAX) return "NOSE";
+		if (timeInAir < GRAB_INDY_MAX) return "INDY";
+		return "METHOD";
+	}
+	public static int grabPoints(String type) {
+		if ("NOSE".equals(type)) return GRAB_NOSE_POINTS;
+		if ("INDY".equals(type)) return GRAB_INDY_POINTS;
+		return GRAB_METHOD_POINTS;
+	}
 
 	/** Full flips in a landed jump; 320 degrees of rotation that lands upright is one flip. */
 	public static int spinCount(float airSpinDegrees) {

@@ -157,6 +157,11 @@ public class Performer extends Group3D implements Disposable, AmbientColorChange
 	private float spared;
 	private float startedAtX = -1;
 	public Rectangle bb;
+	/** C2: grab trick in progress this jump (null = none). Set on the rising edge of input while airborne. */
+	private String pendingGrab = null;
+	/** C2: input state from the previous frame — for rising-edge detection (grab trigger). */
+	private boolean prevInputDown = false;
+
 	/** The rail currently being ground: its span in x and the top the body is pinned to. */
 	private float railX1, railX2, railY, grindLastX;
 	/** Counts down after leaving a rail, so the rider does not instantly re-catch the one just left. */
@@ -326,16 +331,25 @@ public class Performer extends Group3D implements Disposable, AmbientColorChange
 		if (state.isInAir()) {
 			// the physics engine moves the body (gravity), we only keep the horizontal speed in sync
 			final float bodyVy = getBody().getLinearVelocity().y;
-			
+
 			// linear damping in air, otherwise the player is floating to far forward (unrealistic - he doesn't have a wing glider)
 			setSpeed(speed-(1.1f*delta));
 			getBody().setLinearVelocity(getGroundSpeed(), bodyVy);
-			
+
 			setOriginY(-PERFORMER_WIDTH/2f);
-			
+
 			//register landing
 			// (the ContactListener calls land() when the body touches the ground again)
-			
+
+			// C2: grab — detect rising edge of input while airborne (new tap, not a held flip)
+			final boolean risingEdge = isUserInputDown && !prevInputDown;
+			if (risingEdge && spared <= 0f) {
+				final String grab = ardash.lato.meta.Rules.grabType(getTimeInState());
+				if (grab != null && pendingGrab == null) {
+					pendingGrab = grab; // awarded at landing
+				}
+			}
+
 			// if input touch down rotate counter clockwise, otherwise rotate towards ground
 			if (spared > 0f)
 			{
@@ -437,6 +451,8 @@ public class Performer extends Group3D implements Disposable, AmbientColorChange
 
 		// move sprite to world body
 		syncWithBody();
+		// C2: track previous input state for rising-edge grab detection
+		prevInputDown = isUserInputDown;
 //		//register landing
 //		final float heightUnderActorBeforeForwardMovement = getGameScreen().waveDrawer.getHeightAt(getX()+(PERFORMER_WIDTH/2f));
 //		if (state.isInAir() && getY()<heightUnderActorBeforeForwardMovement)
@@ -710,6 +726,9 @@ public class Performer extends Group3D implements Disposable, AmbientColorChange
 			return;
 		setState(PlayerState.INAIR);
 		airSpin = 0f; // start counting trick rotation for this jump
+		pendingGrab = null; // reset grab from previous jump
+		prevInputDown = true; // jump tap = input was down; next frame it may still be, avoid false rising edge
+		getGameScreen().gm.resetNearMissChain(); // C4: new jump breaks the near-miss chain
 
 		if (jumpforce > 0f)
 		{
@@ -789,17 +808,32 @@ public class Performer extends Group3D implements Disposable, AmbientColorChange
 			ardash.lato.utils.Haptics.pulse(ardash.lato.utils.Haptics.LAND);
 			ardash.lato.utils.Sfx.play(ardash.lato.utils.Sfx.Event.LAND); // sound hook
 
+			final float slopeAngle = getGameScreen().waveDrawer.getAngleAtX(getX() + PERFORMER_WIDTH / 2f);
+			final boolean isPerfect = ardash.lato.meta.Rules.isPerfectLanding(rotation, slopeAngle);
+			final boolean isGood = !isPerfect && ardash.lato.meta.Rules.angleDifference(rotation, slopeAngle) <= ardash.lato.meta.Rules.GOOD_ANGLE;
+
+			// C2: award a pending grab (if any) — bonus stacks with flip and landing grade
+			if (pendingGrab != null) {
+				getGameScreen().gm.addTrickScore(ardash.lato.meta.Rules.grabPoints(pendingGrab), "GRAB " + pendingGrab);
+				pendingGrab = null;
+			}
+
 			// reward tricks on a clean landing: full spins first, then a big-air bonus
 			final int spins = ardash.lato.meta.Rules.spinCount(airSpin);
 			if (spins >= 1) {
-				// a flip that ends parallel to the slope earns a bonus on top
-				final boolean perfect = ardash.lato.meta.Rules.isPerfectLanding(rotation,
-						getGameScreen().waveDrawer.getAngleAtX(getX() + PERFORMER_WIDTH / 2f));
-				if (perfect)
+				// C3: a flip that ends parallel to the slope earns a perfect-landing bonus
+				if (isPerfect)
 					getGameScreen().gm.countPerfectLanding();
 				getGameScreen().gm.addTrickScore(
-						ardash.lato.meta.Rules.spinPoints(spins) + (perfect ? ardash.lato.meta.Rules.PERFECT_BONUS : 0),
-						(perfect ? "PERFECT " : "") + ardash.lato.meta.Rules.spinName(spins));
+						ardash.lato.meta.Rules.spinPoints(spins) + (isPerfect ? ardash.lato.meta.Rules.PERFECT_BONUS : 0),
+						(isPerfect ? "PERFECT " : "") + ardash.lato.meta.Rules.spinName(spins));
+			} else if (isPerfect && airtime >= 0.4f) {
+				// C3: clean landing (no flip) but great angle — small "PERFECT LANDING" reward
+				getGameScreen().gm.countPerfectLanding();
+				getGameScreen().gm.addTrickScore(ardash.lato.meta.Rules.PERFECT_BONUS, "PERFECT LANDING");
+			} else if (isGood && airtime >= 0.4f) {
+				// C3: decent angle landing — tiny "GOOD LANDING" reward to teach alignment
+				getGameScreen().gm.addTrickScore(15, "GOOD LANDING");
 			}
 			if (airtime >= 1.2f) {
 				getGameScreen().gm.addTrickScore(50, "BIG AIR");
@@ -807,6 +841,8 @@ public class Performer extends Group3D implements Disposable, AmbientColorChange
 				ardash.lato.utils.Sfx.play(ardash.lato.utils.Sfx.Event.BIG_AIR); // sound hook
 			}
 			airSpin = 0f;
+			// C4: a clean landing resets the near-miss chain
+			getGameScreen().gm.resetNearMissChain();
 		}
 
 		// when jumping and keeping it pressed, the "press" will continue to act and rotate the actor

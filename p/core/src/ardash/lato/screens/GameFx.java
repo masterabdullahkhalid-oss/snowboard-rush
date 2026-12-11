@@ -348,6 +348,39 @@ class GameFx {
 			gs.guiStage.addActor(motes);
 			motes.toBack(); // behind all HUD text/overlays
 		}
+
+		// C7: safe-zone rotation guide ring — drawn around the performer while airborne
+		// Shows the two safe-landing arcs (near-upright: green) and the crash zones (red), so newcomers
+		// learn when to stop spinning. Toggleable in Settings (on by default). Render-only, no physics.
+		final com.badlogic.gdx.graphics.glutils.ShapeRenderer safeRing = new com.badlogic.gdx.graphics.glutils.ShapeRenderer();
+		gs.guiStage.addActor(new com.badlogic.gdx.scenes.scene2d.Actor() {
+			private final com.badlogic.gdx.math.Vector3 proj = new com.badlogic.gdx.math.Vector3();
+			@Override public void act(float delta) { super.act(delta); }
+			@Override public void draw(com.badlogic.gdx.graphics.g2d.Batch batch, float parentAlpha) {
+				if (gs.performer == null || !gs.performer.getState().isInAir()
+						|| !ardash.lato.Settings.isSafeZoneVisible()) return;
+				// project performer centre from world to screen
+				final float px = gs.performer.getX() + gs.performer.getWidth() * 0.5f;
+				final float py = gs.performer.getY() + gs.performer.getWidth() * 0.5f;
+				gs.stage3d.getViewport().project(proj.set(px, py, 0f));
+				final float sx = proj.x, sy = proj.y;
+				final float r = gs.stage3d.getViewport().getScreenHeight() * 0.09f; // radius ≈ 9% screen height
+				batch.end();
+				safeRing.setProjectionMatrix(gs.guiStage.getCamera().combined);
+				safeRing.begin(com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType.Filled);
+				// crash zones: heavy rotation (40°–190° and 190°–310°) → semi-transparent red
+				safeRing.setColor(0.9f, 0.15f, 0.15f, 0.22f);
+				safeRing.arc(sx, sy, r, 40f,  150f, 32); // 40→190
+				safeRing.arc(sx, sy, r, 190f, 120f, 32); // 190→310
+				// safe zones: near-upright (310°–360° and 0°–40°) → semi-transparent green
+				safeRing.setColor(0.1f, 0.85f, 0.3f, 0.25f);
+				safeRing.arc(sx, sy, r, 310f, 50f,  16); // 310→360
+				safeRing.arc(sx, sy, r, 0f,   40f,  16); // 0→40
+				safeRing.end();
+				batch.begin();
+			}
+			@Override public boolean remove() { safeRing.dispose(); return super.remove(); }
+		});
 	}
 
 	private final Vector3 shade = new Vector3();

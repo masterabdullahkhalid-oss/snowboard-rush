@@ -1,27 +1,18 @@
 # MERGE_PLAN — Baqi kaam, "ek go" ke batches
 
-> **Maqsad:** NEW_PLAN.md ke baqi ~111 kaam ko aise guchhon (batches) mein toda hai ke **har batch ek hi session/go** mein ban kar verify ho sake — ek jaise code ko chhute hain, aapas mein judе hain, aur ek saath screenshot/desktop par parkhe ja sakte hain.
->
-> **Tarteeb usool:** (1) pehle **Lazmi (M)** + zyada asar, (2) jo cheez pehle wali par bane uske baad, (3) 🟡 ijazat-wale alag (aap ki haan ke baghair nahi).
-> **Verify:** har batch desktop par `:desktop:run` + probe/screenshot se, physics wale headless probe se pehle (AGENTS.md usool).
-> **Nishan:** 🔴 Lazmi-heavy · 🟢 ban/verify desktop par · 🟡 aap ki ijazat chahiye · 📱 phone/device chahiye
-
-**Ho chuka (16):** B1 · N1 · U1 · U2 · U3 · U4 · U5 · U7 · U8 · U10 · F2 · M4 · M6 · P9 · **C1 grind** · (+ mode mastery, rank greeting, 5 riders)
+> **Nishan:** 🔴 Lazmi-heavy · 🟢 desktop par ban/verify · 🟡 ijazat chahiye · 📱 phone/device · ✅ mukammal
 
 ---
 
 ## Phase A — Core gameplay (pehle yeh: sabse zyada asar)
 
-### 🔴🟢 Batch A1 — Air tricks & landing (grind ke saath natural jodi)
+### ✅ Batch A1 — Air tricks & landing — **MUKAMMAL (2026-12-12)**
 | Task | Kaam |
 |---|---|
-| C2 **M** | Grab tricks (Indy / Method / Nose) — hawa mein tap-hold |
-| C3 S | Landing darje: PERFECT / GOOD / ROUGH |
-| C4 S | Near-miss chain (3 = bonus) |
-| C7 S | Flip ka "safe zone" halqa (seekhne ke liye) |
-- **Files:** `Performer.java`, `GameScreen` (banner/score), `GameManager.addTrickScore`
-- **Kyun ek go:** sab air/landing logic ek jagah (Performer state machine); C1 grind ka pattern dobara use hoga.
-- **Verify:** headless probe (grab + landing grades) → in-game screenshot (banner "INDY", "PERFECT").
+| ~~C2 **M**~~ ✅ | Grab tricks (Nose/Indy/Method) — INAIR rising-edge tap → award at landing |
+| ~~C3 S~~ ✅ | Landing darje: PERFECT LANDING (+50), GOOD LANDING (+15) har jump par |
+| ~~C4 S~~ ✅ | Near-miss chain: 30pts flat → 80pts har 3rd consecutive CLOSE |
+| ~~C7 S~~ ✅ | Safe-zone ring (ShapeRenderer, guiStage actor, Settings se off) |
 
 ### 🔴🟢 Batch A2 — Terrain variety (har run alag lage)
 | Task | Kaam |
