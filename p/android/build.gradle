@@ -48,8 +48,8 @@ android {
         applicationId "com.kmtech.snowboardrush"
         minSdkVersion 24
         targetSdkVersion 36
-        versionCode 1002004
-        versionName "1.2.4"
+        versionCode 1002005
+        versionName "1.2.5"
     }
     buildTypes {
         release {
