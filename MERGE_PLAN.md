@@ -13,10 +13,10 @@
 | ~~F4~~ ✅ | Zoom-out cap: MAX_ZOOM 40→28 — rider stays bigger at top speed; LAND array fixed for 6 biomes |
 - **Files:** `ui/WorldOverlay.java`, `screens/GameScreen.java`
 
-### 🟢 Batch C3 — Rider animation
+### ✅ Batch C3 — Rider animation
 | Task | Kaam |
 |---|---|
-| F1 🔧 **M** | Sawar ki poori animation set |
+| ~~F1~~ ✅ | Sawar ki poori animation set |
 - **Files:** `ui/RiderArt.java`, `Performer` pose hooks
 - **Note:** F7, F8, G10 ✅ mukammal — sirf F1 (sway frames per new pose) baqi.
 
