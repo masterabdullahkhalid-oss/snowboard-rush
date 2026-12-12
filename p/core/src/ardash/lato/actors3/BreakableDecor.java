@@ -70,6 +70,7 @@ public class BreakableDecor extends Image3D implements CollidingTerrainItem, Poo
 		setVisible(false);
 		getGameScreen().gm.pickUpCoin(Rules.COIN_GOLD);
 		getGameScreen().gm.addTrickScore(10, "SMASH!");
+		getGameScreen().gm.countSmash();
 		ardash.lato.utils.Sfx.play(ardash.lato.utils.Sfx.Event.LAND);
 		remove();
 		Pools.free(this);

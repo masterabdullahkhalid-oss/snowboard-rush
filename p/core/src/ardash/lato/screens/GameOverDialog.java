@@ -81,6 +81,15 @@ public class GameOverDialog extends AdvancedDialog implements StageAccessor{
 			d.missionDone[i] = missions[i].done ? 1f : missions[i].progress / (float) Math.max(1, missions[i].target);
 		}
 
+		// M8: show the next incomplete goal so the player has a concrete target
+		d.nextGoal = ardash.lato.meta.Goals.nextGoalHint();
+		// O4: "What's new" banner — shown once after first play following a fresh install / update
+		if (!com.badlogic.gdx.Gdx.app.getPreferences("lato_meta").getBoolean("whatsNewSeen_1_3", false)) {
+			com.badlogic.gdx.Gdx.app.getPreferences("lato_meta").putBoolean("whatsNewSeen_1_3", true).flush();
+			d.whatsNew = "NEW in 1.3: Goals system, 40 badges, snap tricks + grind rails!";
+		}
+		// N6: bank coins line
+		d.bankLine = "Banked  +" + gm.getLastRunBankCoins() + " coins  (total " + gm.getTotalCoins() + ")";
 		d.grade = gm.getRunGrade(distance);
 		d.rankName = d.grade >= 3 ? ardash.lato.utils.Txt.get("rank.gold", "Rank: GOLD")
 				: (d.grade == 2 ? ardash.lato.utils.Txt.get("rank.silver", "Rank: SILVER")

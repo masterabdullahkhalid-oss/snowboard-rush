@@ -541,6 +541,26 @@ public class GameScreen implements Screen {
 		});
 		guiStage.addActor(mainTable);
 
+		// O1: first-run welcome overlay (shown only on the very first run ever)
+		if (gm.getLifeRuns() == 0) {
+			final Label welcome = new ShadowLabel(
+					ardash.lato.utils.Txt.get("welcome.first", "Welcome!  Tap anywhere to start riding"),
+					A.LabelStyleAsset.SMALL_TEXT.style) {
+				private float t = 0f;
+				public void act(float delta) {
+					super.act(delta);
+					t += delta;
+					getColor().a = Math.max(0f, 1f - (t - 3.5f) * 1.5f);
+					if (performer.getState().isStarted() && t > 0.5f) setVisible(false);
+				}
+			};
+			welcome.setAlignment(com.badlogic.gdx.utils.Align.center);
+			welcome.setTouchable(com.badlogic.gdx.scenes.scene2d.Touchable.disabled);
+			layout(new HudLayout() {
+				public void apply(int w, int h) { welcome.setWidth(w); welcome.setY(h * 0.6f); }
+			});
+			guiStage.addActor(welcome);
+		}
 		// "Tap to start" pulsing hint — shown until the run begins, then fades out
 		final Label tapHint = new ShadowLabel(ardash.lato.utils.Txt.get("tap.start", "Tap to start"), A.LabelStyleAsset.SMALL_TEXT.style) {
 			private float t = 0f;
@@ -571,9 +591,11 @@ public class GameScreen implements Screen {
 		final String hintJump = ardash.lato.utils.Txt.get("tutorial.jump", "Hold to jump");
 		final String hintSpin = ardash.lato.utils.Txt.get("tutorial.spin", "Hold in the air to spin!");
 		final String[] lessons = {
-				ardash.lato.utils.Txt.get("tutorial.land", "Land along the slope for a perfect"),
-				ardash.lato.utils.Txt.get("tutorial.jumpover", "Jump over rocks and canyons"),
-				ardash.lato.utils.Txt.get("tutorial.orbs", "Ride into orbs, gems and keys") };
+				ardash.lato.utils.Txt.get("tutorial.land",    "Land along the slope for a perfect"),
+				ardash.lato.utils.Txt.get("tutorial.jumpover","Jump over rocks and canyons"),
+				ardash.lato.utils.Txt.get("tutorial.grab",    "Tap while in the air to grab!"),
+				ardash.lato.utils.Txt.get("tutorial.grind",   "Land on a rail to grind it"),
+				ardash.lato.utils.Txt.get("tutorial.orbs",    "Ride into orbs, gems and keys") };
 		final Label tutorial = new ShadowLabel(hintJump, A.LabelStyleAsset.SMALL_TEXT.style) {
 			private boolean jumped = false;
 			private float after = 0f;

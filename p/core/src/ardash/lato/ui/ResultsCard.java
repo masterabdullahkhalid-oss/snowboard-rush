@@ -35,6 +35,9 @@ public class ResultsCard extends Widget {
 	public static class Data {
 		public String runLine;
 		public String title, cause, bestLine, rankName, footer, missionsTitle;
+		public String nextGoal;  // M8: next incomplete goal hint
+		public String bankLine;  // N6: coins banked this run
+		public String whatsNew;  // O4: shown once after update
 		public int distance, grade;
 		public boolean newBest;
 		public String[] statValues, statLabels;
@@ -168,6 +171,19 @@ public class ResultsCard extends Widget {
 		pen.dot(batch, x + pad + u * 1.7f, ry - u * 1.1f, u * 1.3f, tone(medalColor, a * e));
 		text(batch, small, data.rankName, x + pad + u * 4.6f, ry, Align.left, medalColor, a * e);
 		text(batch, small, data.footer, x + w - pad, ry, Align.right, MUTED, a * e);
+
+		// O4: "What's new" banner — shown only once after update
+		if (data.whatsNew != null) {
+			text(batch, small, data.whatsNew, cx, ry + u * 10.5f, Align.center, GOLD, a * ease(8));
+		}
+		// M8: next goal hint — just above the footer row
+		if (data.nextGoal != null) {
+			text(batch, small, data.nextGoal, cx, ry + u * 4.5f, Align.center, GREEN, a * ease(7));
+		}
+		// N6: coins banked line
+		if (data.bankLine != null) {
+			text(batch, small, data.bankLine, cx, ry + u * 7.5f, Align.center, ICE, a * ease(7));
+		}
 
 		// (the buttons along the bottom are the dialog's, see GameOverDialog)
 

@@ -91,6 +91,9 @@ public class GameManager implements SODChangeListener {
 	private static final int POWER_MAX_CHARGES = 3;
 	// --- N6: last-run bank display ---
 	private int lastRunBankCoins; // coins banked at end of last run (shown on game-over screen)
+	// --- B1 M1 goals ---
+	private int smashesThisRun;    // BreakableDecor hits this run (Goals.SMASH)
+	private int nearMissesThisRun; // near-miss total this run (Goals.NEAR_MISS)
 	// --- live speed telemetry (this run) — fed from the real body speed each frame (never faked) ---
 	private final Rules.SpeedStats speedStats = new Rules.SpeedStats();
 
@@ -112,6 +115,8 @@ public class GameManager implements SODChangeListener {
 		comboCount = 0;
 		comboTimer = 0f;
 		nearMissChain = 0;
+		smashesThisRun = 0;
+		nearMissesThisRun = 0;
 		powerCoinBank = 0;
 		powerCharges = 0;
 		speedStats.reset();
@@ -144,6 +149,10 @@ public class GameManager implements SODChangeListener {
 	public void sampleSpeed(float metersPerSecond, float delta) {
 		speedStats.sample(metersPerSecond, delta);
 		runSeconds += delta;
+		// speed badges — check cheaply each frame (short-circuits after first unlock)
+		try {
+			ardash.lato.utils.Achievements.onSpeed(speedStats.maxKmh(), getGameScreen());
+		} catch (RuntimeException ignored) {}
 		drops.travel(metersPerSecond * delta);
 	}
 
@@ -273,6 +282,7 @@ public class GameManager implements SODChangeListener {
 	/** C4: Register a near-miss; awards chain bonus every 3rd consecutive miss. Call resetNearMissChain() on land/crash. */
 	public void countNearMiss() {
 		nearMissChain++;
+		nearMissesThisRun++;
 		int pts = 30;
 		String label = "CLOSE";
 		if (nearMissChain % 3 == 0) {
@@ -346,8 +356,11 @@ public class GameManager implements SODChangeListener {
 		if (powerCoinBank >= POWER_COINS_PER_CHARGE && powerCharges < POWER_MAX_CHARGES) {
 			powerCoinBank -= POWER_COINS_PER_CHARGE;
 			powerCharges++;
-			try { getGameScreen().showTrickPopup("POWER CHARGE! " + powerCharges + "/" + POWER_MAX_CHARGES); }
-			catch (RuntimeException ignored) {}
+			try {
+				getGameScreen().showTrickPopup("POWER CHARGE! " + powerCharges + "/" + POWER_MAX_CHARGES);
+				if (powerCharges >= POWER_MAX_CHARGES)
+					ardash.lato.utils.Achievements.onPowerFull(getGameScreen());
+			} catch (RuntimeException ignored) {}
 		}
 	}
 
@@ -612,6 +625,10 @@ public class GameManager implements SODChangeListener {
 		SaveSchema.tally(store, "lifeChests", chestsThisRun);
 		SaveSchema.peak(store, "bestSpeed", getMaxSpeedKmh());
 		// lifetime-milestone badges (reads the totals just written above; unlock persists + toasts best-effort)
+		ardash.lato.utils.Achievements.onRunCoins(coins, getGameScreen());
+		ardash.lato.utils.Achievements.onNearMiss(nearMissesThisRun, getGameScreen());
+		ardash.lato.utils.Achievements.onSmash(smashesThisRun, getGameScreen());
+		ardash.lato.utils.Achievements.onCombo(bestCombo, getGameScreen());
 		ardash.lato.utils.Achievements.onLifetime(getLifeRuns(), getLifeDistance(), getLifeTricks(),
 				getLifePerfect(), getLifeChests(), getGameScreen());
 		// per-mode record for the mode just played (Endless rides on the global best distance)
@@ -631,8 +648,15 @@ public class GameManager implements SODChangeListener {
 			wallet.earnStars(1); // the day's three missions, once
 		lastRunMissionReward = missionReward;
 		lastRunBankCoins = coins + missionReward; // N6: total coins banked this run
+		// B1 M1: check goals against this run's totals
+		ardash.lato.meta.Goals.onRunEnd(distance, coins, runTrickCount, perfectLandings,
+				bestCombo, nearMissesThisRun, smashesThisRun, wallet);
 		// analytics: record the finished run for later balancing (no-op on platforms without a tracker)
 		ardash.lato.utils.Analytics.runEnd(distance, coins, runScore, getRunGrade(distance), lastRunWasBest);
+		// O6: first-session funnel — log first 3 runs for onboarding analysis
+		final long totalRuns = getLifeRuns();
+		if (totalRuns <= 3)
+			com.badlogic.gdx.Gdx.app.log("FUNNEL", "run=" + totalRuns + " dist=" + distance + " coins=" + coins + " grade=" + getRunGrade(distance));
 		// online leaderboard: submit the (updated) best distance (no-op until Play Games is wired + signed in)
 		ardash.lato.utils.Leaderboard.submitBestDistance(getBestDistance());
 		return lastRunWasBest;
@@ -644,6 +668,10 @@ public class GameManager implements SODChangeListener {
 
 	/** N6: total coins banked at the end of the last run (run coins + mission reward). */
 	public int getLastRunBankCoins() { return lastRunBankCoins; }
+
+	/** B1 M1: call when player smashes a BreakableDecor. */
+	public void countSmash() { smashesThisRun++; }
+	public int getSmashesThisRun() { return smashesThisRun; }
 
 	// ---- rewarded-ad grants (opt-in; see utils/Ads). Pure bank arithmetic, no gameplay/physics. ----
 

@@ -1,4 +1,4 @@
-# MERGE_PLAN — Baqi kaam, "ek go" ke batches
+﻿# MERGE_PLAN — Baqi kaam, "ek go" ke batches
 
 > **Nishan:** 🔴 Lazmi-heavy · 🟢 desktop par ban/verify · 🟡 ijazat chahiye · 📱 phone/device · ✅ mukammal
 
@@ -14,7 +14,7 @@
 | ~~C4 S~~ ✅ | Near-miss chain: 30pts flat → 80pts har 3rd consecutive CLOSE |
 | ~~C7 S~~ ✅ | Safe-zone ring (ShapeRenderer, guiStage actor, Settings se off) |
 
-### 🔴🟢 Batch A2 — Terrain variety (har run alag lage)
+### ✅ Batch A2 — Terrain variety — **MUKAMMAL (2026-12-12)**
 | Task | Kaam |
 |---|---|
 | T1 **M** | 6 naye section (roller, double-jump, steps, ramp+chhalang, jami jheel, wadi) |
@@ -25,7 +25,7 @@
 - **Kyun ek go:** sab `terrain/` mein; difficulty selection section-spawn ke saath hi likhni behtar.
 - **Verify:** 60s auto-run, har section ek dafa dikhe (screenshot), crash/overlap na ho.
 
-### 🔴🟢 Batch A3 — Score, multiplier, power
+### ✅ Batch A3 — Score, multiplier, power — **MUKAMMAL (2026-12-12)**
 | Task | Kaam |
 |---|---|
 | M2 **M** | Mustaqil multiplier (had x30) |
@@ -42,7 +42,7 @@
 
 ## Phase B — Progression & onboarding
 
-### 🔴🟢 Batch B1 — Levels & goals (lamba maqsad)
+### ✅ Batch B1 — Levels & goals — **MUKAMMAL (2026-12-12)**
 | Task | Kaam |
 |---|---|
 | M1 **M** | 60 levels × 3 goals = 180 (`GOALS.md`), mushkil goal coin se skip |
@@ -53,7 +53,7 @@
 - **Kyun ek go:** goals ka data model ek jagah; game-over + pause bas usay dikhate hain.
 - **Verify:** goal poora hone par tick + inaam, game-over par agla hadaf.
 
-### 🟢 Batch B2 — Pehla minute & tutorial
+### ✅ Batch B2 — Pehla minute & tutorial — **MUKAMMAL (2026-12-12)**
 | Task | Kaam |
 |---|---|
 | O1 **M** | Pehla run khaas |
@@ -158,11 +158,11 @@ U6 inaam lamha · U11 photo mode · U12 icon set mukammal · X1 splash · X2 loa
 
 | # | Batch | Kaam | Lazmi | Flag |
 |---|---|---|---|---|
-| 1 | A1 Air tricks & landing | C2,C3,C4,C7 | 1 | 🟢 |
-| 2 | A2 Terrain variety | T1,T2,T3,T6 | 3 | 🟢 |
-| 3 | A3 Score/multiplier/power | M2,N7,M11,N6,N3,N4 | 2 | 🟢 |
-| 4 | B1 Levels & goals | M1,M8,M5,U9 | 1 | 🟢 |
-| 5 | B2 Pehla minute & tutorial | O1,O2,O3,O4,O6 | 2 | 🟢 |
+| ~~1~~ | ~~A1 Air tricks & landing~~ | ~~C2,C3,C4,C7~~ | ~~1~~ | ✅ |
+| ~~2~~ | ~~A2 Terrain variety~~ | ~~T1,T2,T3,T6~~ | ~~3~~ | ✅ |
+| ~~3~~ | ~~A3 Score/multiplier/power~~ | ~~M2,N7,M11,N6,N3,N4~~ | ~~2~~ | ✅ |
+| ~~4~~ | ~~B1 Levels & goals~~ | ~~M1,M8,M5,U9~~ | ~~1~~ | ✅ |
+| ~~5~~ | ~~B2 Pehla minute & tutorial~~ | ~~O1,O2,O3,O4,O6~~ | ~~2~~ | ✅ |
 | 6 | C1 Camera & juice | F5,F6,F11,F12,F13 | 0 | 🟢 |
 | 7 | C3 Rider animation | F1,F7,F8,G10 | 1 | 🟢 |
 | 8 | C4 Audio | A1,A2,A3,A4,A5,A6,A8 | 1 | 🟢 |
