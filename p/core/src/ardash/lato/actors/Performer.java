@@ -149,6 +149,7 @@ public class Performer extends Group3D implements Disposable, AmbientColorChange
 	 * A spot in front of the actor, where he wants the camera to look at. Usually a few meters in front of the actor.
 	 */
 	private Vector2 camSpot = new Vector2();
+	private final Vector2 tmpCam = new Vector2(); // P3: reuse to avoid per-frame alloc in act()
 	private float airTime;
 	/** Accumulated deliberate (input-driven) rotation while airborne, for trick/spin scoring. Reset on each jump. */
 	private float airSpin;
@@ -570,14 +571,12 @@ public class Performer extends Group3D implements Disposable, AmbientColorChange
 					1f - (float)Math.exp(-delta/CAM_SPEED_SMOOTHING));
 			float newCamSpotX= MathUtils.lerp(MIN_CAM_SPOT_X, MAX_CAM_SPOT_X, camSpeedPercentage);
 			newCamSpotX = MathUtils.clamp(newCamSpotX, MIN_CAM_SPOT_X, MAX_CAM_SPOT_X);
-			final Vector2 newCamSpot = new Vector2(getX() + newCamSpotX, getY());
+			tmpCam.set(getX() + newCamSpotX, getY()); // P3: reuse tmpCam instead of new Vector2
 			if (getSpeed() == 0)
-			{
-				newCamSpot.y +=5f; // initially when standing, move cam above
-			}
-			
+				tmpCam.y += 5f; // initially when standing, move cam above
+
 			// before applying the new camspot, check if the difference is too big and go there smoothly
-			final Vector2 diff = newCamSpot.cpy().sub(camSpot);
+			final Vector2 diff = tmpCam.cpy().sub(camSpot);
 			diff.clamp(0, getMaxCamSpeed());
 			camSpot.add(diff);
 			

@@ -80,5 +80,48 @@ public final class Analytics {
 		log("crash", p);
 	}
 
+	// P10 — funnel events
+
+	/** App session began (called once per LatoGame.create()). */
+	public static void sessionStart() {
+		log("session_start");
+	}
+
+	/** A run began. dailyRun = seeded daily challenge. */
+	public static void runStart(boolean dailyRun) {
+		final Map<String, Object> p = new HashMap<String, Object>();
+		p.put("daily", dailyRun ? 1 : 0);
+		log("run_start", p);
+	}
+
+	/** Player was offered a free revive. */
+	public static void reviveOffered() {
+		log("revive_offered");
+	}
+
+	/** Player accepted (true) or declined (false) the revive. */
+	public static void reviveDecision(boolean accepted) {
+		final Map<String, Object> p = new HashMap<String, Object>();
+		p.put("accepted", accepted ? 1 : 0);
+		log("revive_decision", p);
+	}
+
+	/** Player opened the Garage shop. */
+	public static void shopOpened() {
+		log("shop_opened");
+	}
+
+	/** Player claimed the daily gift on day index d. */
+	public static void dailyClaimed(int day) {
+		final Map<String, Object> p = new HashMap<String, Object>();
+		p.put("day", day);
+		log("daily_claimed", p);
+	}
+
+	/** All missions complete for the week. */
+	public static void missionsComplete() {
+		log("missions_complete");
+	}
+
 	private Analytics() {}
 }

@@ -33,6 +33,7 @@ public class LatoGame extends Game {
     		com.badlogic.gdx.Gdx.app.log("save", note);
     	PoolsManager.init();
     	gm = new GameManager(this);
+    	ardash.lato.utils.Analytics.sessionStart(); // P10
     	setScreen(new SplashScreen(gm));
     }
 

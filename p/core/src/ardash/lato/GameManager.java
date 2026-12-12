@@ -465,6 +465,11 @@ public class GameManager implements SODChangeListener {
 		return nextMode == RunGoal.ZEN;
 	}
 
+	/** P10: expose the next mode integer for analytics. */
+	public int getNextMode() {
+		return nextMode;
+	}
+
 	/** The event of today's date, or null. */
 	public String season() {
 		final java.util.Calendar now = java.util.Calendar.getInstance();
@@ -668,6 +673,7 @@ public class GameManager implements SODChangeListener {
 		journeyPaid = journey.report(distance, runTrickCount, events.survived());
 		if (missionReward > 0 && ardash.lato.utils.Missions.allDone()) {
 			wallet.earnStars(1); // the day's three missions, once
+			ardash.lato.utils.Analytics.missionsComplete(); // P10
 			// U6: inaam lamha — big golden banner for completing all daily missions
 			try { getGameScreen().showBigReward("MISSIONS COMPLETE!", "+" + missionReward + " coins  +1 star"); }
 			catch (Throwable ignored) {}

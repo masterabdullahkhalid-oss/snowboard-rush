@@ -213,7 +213,7 @@ public class LoadingScreen implements Screen {
 
         // exit transition: fade the whole loading screen out to black, then hand over to the game
         if (exiting) {
-            exitA += delta / 0.35f;
+            exitA += delta / ardash.lato.meta.Feel.LOADING_EXIT_FADE; // P1
             Gdx.gl.glEnable(GL20.GL_BLEND);
             Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
             sr.setProjectionMatrix(stage.getCamera().combined);

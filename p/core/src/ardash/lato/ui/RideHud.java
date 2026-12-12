@@ -155,7 +155,7 @@ public class RideHud extends Actor {
 			return;
 		final float oldColor = batch.getPackedColor();
 
-		r = screenH * 0.056f;
+		r = screenH * 0.056f * ardash.lato.Settings.hudTextScale(); // P8: large-text mode
 		final float gap = r * 0.55f;
 		final float way = screenW * 0.23f;
 		final float cy = screenH - r - screenH * 0.022f + (1f - appear) * r; // drops in from above

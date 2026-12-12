@@ -74,6 +74,7 @@ public class DailyPanel extends Panel {
 				ready ? GOLD : STAR, ready, new Runnable() {
 					public void run() {
 						final Treasures.Reward r = gift.claim(today(), MathUtils.random(), MathUtils.random());
+						if (r != null) ardash.lato.utils.Analytics.dailyClaimed((int) today()); // P10
 						host.click(r != null);
 						say(r == null ? "Already taken today" : "You got " + r.describe());
 					}

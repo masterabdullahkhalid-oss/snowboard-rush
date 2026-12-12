@@ -96,21 +96,21 @@
 - **Files:** `screens/SplashScreen.java`, `screens/LoadingScreen.java`, `screens/GameScreen.java`, `ui/BigRewardOverlay.java`, `GameManager.java`
 - **Files:** `ui/IconArt`, `LoadingScreen`, transitions
 
-### 📱🔧 Batch E2 — Takneek & release
+### ✅ Batch E2 — Takneek & release (green tasks mukammal — 2026-12-12)
 | Task | Kaam | Flag |
 |---|---|---|
-| P1 **M** | Restart ≤ 1s bina jhatke | 🟢 |
-| P3 S | GC jhatke khatam | 🟢 |
-| P4 S | Zabanein (Spanish/Portuguese/French/German/Indonesian…) | 🟢 |
-| P12 S | "Feel bible" → `Feel.java` | 🟢 |
-| P8 S | Accessibility (bara text, ek-haath) | 🟢 |
-| P10 S | Analytics funnel events | 🟢 |
+| ~~P1~~ ✅ | Restart: skip LoadingScreen when assets loaded; direct GameScreen; exit fade 0.35→0.22s | 🟢 |
+| ~~P3~~ ✅ | GC: `tmpCam` reuse in Performer.act() — 1 Vector2 alloc/frame removed; camSpot hot path | 🟢 |
+| ~~P4~~ ✅ | 5 languages: es, pt, fr, de, in — full i18n strings | 🟢 |
+| ~~P12~~ ✅ | `Feel.java` — feel constants (speeds, zoom, hit-stop, audio vols, timing) | 🟢 |
+| ~~P8~~ ✅ | Accessibility: `isLargeText()`+`hudTextScale()` wired into RideHud; settings toggle col2 row3 | 🟢 |
+| ~~P10~~ ✅ | Analytics: session_start, run_start, reviveOffered/Decision, shopOpened, dailyClaimed, missionsComplete | 🟢 |
 | P2 **M** | 60fps + 10-min garmi test | 📱 |
 | P6 **M** | Crash nigrani | 📱 |
 | P7 **M** | Store: naam, description, video | 🟡/manual |
 | P5 S | Cloud save | 🟡 |
 | P11 **M** | GPLv3 source-link faisla | 🟡 |
-| B2 S | Notification/themed icon | 🟢 |
+| ~~B2~~ ✅ | Notification/themed icon: `ic_notification.xml` + `<monochrome>` in adaptive icon (Android 13+) | 🟢 |
 - **Note:** P2/P6 phone par; P5/P7/P11 aap ke faisle/manual.
 
 ---

@@ -198,6 +198,7 @@ public class GameScreen implements Screen {
 	 * frontStage (ParticlePlane, Flareplane)
 	 */
 	public void show() {
+		ardash.lato.utils.Analytics.runStart(gm.getNextMode() == ardash.lato.meta.RunGoal.DAILY); // P10
 		final float lastKnownHourOfDay = gm.getLastHourOfDay();
 		EnvColors lastKnownColorScheme = gm.getLastKnownColorScheme();
 		weather = new WeatherProvider(lastKnownHourOfDay <= 0 ? 10.5f : lastKnownHourOfDay, lastKnownColorScheme );
@@ -914,6 +915,11 @@ public class GameScreen implements Screen {
 			}
 			public void flip() { Settings.setQuality((Settings.getQuality() + 1) % 3); } // cycle Low → Medium → High
 		});
+		// P8: accessibility — large text
+		makePauseToggle(2, 3, new PauseToggle() {
+			public String label() { return "Text: " + (Settings.isLargeText() ? "Large" : "Normal"); }
+			public void flip() { Settings.setLargeText(!Settings.isLargeText()); }
+		});
 		// scarf cosmetic selector (coin-unlocked themes) — placed above the settings header, applied live
 		makePauseToggle(1, 3, new PauseToggle() {
 			public String label() {
@@ -1164,9 +1170,11 @@ public class GameScreen implements Screen {
 
 	/** Ask whether the fallen rider wants to carry on; {@code results} follow if not. */
 	public void offerRevive(final int offer, final Runnable results) {
+		ardash.lato.utils.Analytics.reviveOffered(); // P10
 		final int have = (int) (offer == ardash.lato.meta.Revive.FOR_GEMS ? gm.getWallet().gems() : gm.getWallet().coins());
 		final ardash.lato.ui.ReviveCard card = new ardash.lato.ui.ReviveCard(offer, have, new ardash.lato.ui.ReviveCard.Choice() {
 			public void yes() {
+				ardash.lato.utils.Analytics.reviveDecision(true); // P10
 				if (!gm.payRevive(offer)) {
 					results.run();
 					return;
@@ -1177,6 +1185,7 @@ public class GameScreen implements Screen {
 			}
 
 			public void no() {
+				ardash.lato.utils.Analytics.reviveDecision(false); // P10
 				results.run();
 			}
 		});
@@ -1683,6 +1692,8 @@ public class GameScreen implements Screen {
 
 	private void openPage(ardash.lato.ui.Panel panel) {
 		Gdx.input.setCatchKey(Keys.BACK, true);
+		// P10: track shop/garage opens
+		if (panel == garagePanel) ardash.lato.utils.Analytics.shopOpened();
 		panel.open();
 	}
 
@@ -1785,7 +1796,13 @@ public class GameScreen implements Screen {
 		if (pendingRestart) {
 			pendingRestart = false;
 			gm.reset();
-			gm.game.setScreen(new LoadingScreen(gm));
+			// P1: if assets are already loaded (every restart after the first) skip LoadingScreen entirely
+			if (ardash.lato.A.loadAsync()) {
+				ardash.lato.A.registerSfx();
+				gm.game.setScreen(new GameScreen(gm));
+			} else {
+				gm.game.setScreen(new LoadingScreen(gm));
+			}
 			return;
 		}
 		profiler.reset();

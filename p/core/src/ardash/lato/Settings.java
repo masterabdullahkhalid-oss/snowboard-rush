@@ -89,6 +89,18 @@ public final class Settings {
 	public static boolean isSafeZoneVisible() { return prefs().getBoolean("safeZone", true); }
 	public static void setSafeZoneVisible(boolean on) { prefs().putBoolean("safeZone", on); prefs().flush(); }
 
+	// P8: accessibility — large text and one-handed mode
+	/** Large-text mode: scale HUD text by 1.35x for low-vision users. */
+	public static boolean isLargeText() { return prefs().getBoolean("largeText", false); }
+	public static void setLargeText(boolean v) { prefs().putBoolean("largeText", v); prefs().flush(); }
+
+	/** One-handed mode: tap anywhere on the screen (not just right half) to jump. */
+	public static boolean isOneHanded() { return prefs().getBoolean("oneHanded", false); }
+	public static void setOneHanded(boolean v) { prefs().putBoolean("oneHanded", v); prefs().flush(); }
+
+	/** Returns the HUD text scale multiplier: 1.35 when largeText is on, 1.0 otherwise. */
+	public static float hudTextScale() { return isLargeText() ? 1.35f : 1.0f; }
+
 	private static float clamp01(float v) { return v < 0f ? 0f : (v > 1f ? 1f : v); }
 
 	private Settings() {}
