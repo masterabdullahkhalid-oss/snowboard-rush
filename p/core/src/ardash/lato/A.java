@@ -147,7 +147,11 @@ public class A {
 	}
 
 	public enum MusicAsset {
-		BG, SAD, WIND;
+		BG, SAD, WIND,
+		BG_INTRO,     // A1: calm intro layer (plays at run start, fades to BG after ~20 s)
+		BG_INTENSE,   // A1: intense layer (swells on high combo/speed)
+		AREA_FOREST,  // A2: area ambience — forest section
+		AREA_GLACIER; // A2: area ambience — glacier/canyon section
 		@Override
 		public String toString() {
 			return "music/" + super.toString().toLowerCase(Locale.ENGLISH) + ".mp3";
@@ -161,7 +165,9 @@ public class A {
 	public enum SoundAsset {
 		COINDROP,
 		// semantic SFX (CC0, Kenney) — each maps to a Sfx.Event via registerSfx()
-		JUMP, LAND, CRASH, TRICK, BIG_AIR, POWERUP, SHIELD, BUTTON, MILESTONE, NEAR_MISS, COUNT_TICK, HIGHSCORE;
+		JUMP, LAND, CRASH, TRICK, BIG_AIR, POWERUP, SHIELD, BUTTON, MILESTONE, NEAR_MISS, COUNT_TICK, HIGHSCORE,
+		// A3+A6: new SFX (file will be silent stub until real assets arrive)
+		COIN_LINE, PERFECT_LANDING, GRAB, UI_TAP, UI_BACK, UI_SUCCESS;
 
 		@Override
 		public String toString() {
@@ -568,6 +574,13 @@ public class A {
 			ardash.lato.utils.Sfx.register(ardash.lato.utils.Sfx.Event.NEAR_MISS, getSound(SoundAsset.NEAR_MISS));
 			ardash.lato.utils.Sfx.register(ardash.lato.utils.Sfx.Event.COUNT_TICK, getSound(SoundAsset.COUNT_TICK));
 			ardash.lato.utils.Sfx.register(ardash.lato.utils.Sfx.Event.HIGHSCORE, getSound(SoundAsset.HIGHSCORE));
+			// A3+A6: new events (silent no-op until real assets are dropped in)
+			ardash.lato.utils.Sfx.register(ardash.lato.utils.Sfx.Event.COIN_LINE,       getSound(SoundAsset.COIN_LINE));
+			ardash.lato.utils.Sfx.register(ardash.lato.utils.Sfx.Event.PERFECT_LANDING, getSound(SoundAsset.PERFECT_LANDING));
+			ardash.lato.utils.Sfx.register(ardash.lato.utils.Sfx.Event.GRAB,            getSound(SoundAsset.GRAB));
+			ardash.lato.utils.Sfx.register(ardash.lato.utils.Sfx.Event.UI_TAP,          getSound(SoundAsset.UI_TAP));
+			ardash.lato.utils.Sfx.register(ardash.lato.utils.Sfx.Event.UI_BACK,         getSound(SoundAsset.UI_BACK));
+			ardash.lato.utils.Sfx.register(ardash.lato.utils.Sfx.Event.UI_SUCCESS,      getSound(SoundAsset.UI_SUCCESS));
 		} catch (Throwable t) {
 			log.error("registerSfx failed", t);
 		}

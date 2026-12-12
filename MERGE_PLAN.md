@@ -20,16 +20,16 @@
 - **Files:** `ui/RiderArt.java`, `Performer` pose hooks
 - **Note:** F7, F8, G10 ✅ mukammal — sirf F1 (sway frames per new pose) baqi.
 
-### 🟢 Batch C4 — Audio (poora sound nizaam)
+### ✅ Batch C4 — Audio — MUKAMMAL (2026-12-12)
 | Task | Kaam |
 |---|---|
-| A1 **M** | Music ki 3 partein |
-| A2 S | Ilaqe ka saaz |
-| A3 S | Naye effects (coin line, grind, grab, perfect) |
-| A4 🔧 | Crash par khamoshi ka lamha |
-| A5 C | Raftar ke saath hawa |
-| A6 🔧 | UI ki 4 awazein + haptic |
-| A8 🔧 | Awaz ka mix (loudness) |
+| ~~A1 M~~ ✅ | Music ki 3 partein |
+| ~~A2 S~~ ✅ | Ilaqe ka saaz |
+| ~~A3 S~~ ✅ | Naye effects (coin line, grind, grab, perfect) |
+| ~~A4~~ ✅ | Crash par khamoshi ka lamha |
+| ~~A5 C~~ ✅ | Raftar ke saath hawa |
+| ~~A6~~ ✅ | UI ki 4 awazein + haptic |
+| ~~A8~~ ✅ | Awaz ka mix (loudness) |
 - **Files:** `utils/Sfx.java` (GRIND event pehle se), music manager, `A.java` assets
 - **Kyun ek go:** sab audio ek registry; assets ek saath add karna behtar.
 - **Verify:** desktop par sun kar + console log (no missing-asset).
@@ -82,7 +82,7 @@ U6 inaam lamha · U11 photo mode · U12 icon set mukammal · X1 splash · X2 loa
 | # | Batch | Tasks | Lazmi | Flag |
 |---|---|---|---|---|
 | 7 | C3 Rider animation | F1 (1 task baqi) | 1 | 🟢 |
-| 8 | C4 Audio | A1,A2,A3,A4,A5,A6,A8 | 1 | 🟢 |
+| ~~8~~ | ~~C4 Audio~~ ✅ | A1,A2,A3,A4,A5,A6,A8 | 1 | 🟢 |
 | 9 | D1 Daily/wapsi | R1–R6,R8 | 1 | 🟢 |
 | 10 | D2 Garage depth | G2–G9 | 0 | 🟢 |
 | 11 | D3 Extended terrain/tricks | T4–T15,C5,C6,C9–C13 | 0 | 🟢 (2-3 go) |

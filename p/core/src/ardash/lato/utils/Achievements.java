@@ -103,6 +103,7 @@ public final class Achievements {
 			try {
 				screen.gm.getWallet().earnStars(1);
 				screen.showTrickPopup("Badge: " + label + "  +1 star");
+				ardash.lato.utils.Sfx.play(ardash.lato.utils.Sfx.Event.UI_SUCCESS); // A6
 			} catch (RuntimeException ignored) {
 				// toast is best-effort; the unlock is already persisted
 			}

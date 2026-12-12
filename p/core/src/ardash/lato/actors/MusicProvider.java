@@ -52,6 +52,42 @@ public class MusicProvider extends Actor {
 	public void setDucked(boolean ducked) {
 		duckTarget = ducked ? 0.3f : 1f;
 	}
+
+	// A1: intro layer — plays first, then fades to the main BG after a delay
+	private Music introMusic = null;
+	private float introTimer = 0f;
+	private static final float INTRO_DURATION = 22f;
+
+	/**
+	 * A1: start the intro layer, then auto-crossfade to {@code mainMusic} after {@link #INTRO_DURATION} seconds.
+	 * Falls back to jumping straight to mainMusic if introMusic is null (asset not yet available).
+	 */
+	public void playWithIntro(final Music intro, final Music main) {
+		introMusic = intro;
+		introTimer = INTRO_DURATION;
+		if (intro != null) {
+			fadeToMusic(intro);
+		} else {
+			fadeToMusic(main);
+		}
+		this.pendingMain = main;
+	}
+	private Music pendingMain = null;
+
+	// A2: area ambience layer (second looping track, quieter, behind the music)
+	private Music areaMusic = null;
+	private static final float AREA_VOL = 0.18f;
+
+	/** A2: crossfade the area ambience to a new section sound (null = silence the layer). */
+	public void setAreaAmbience(Music area) {
+		if (areaMusic != null) { areaMusic.stop(); areaMusic = null; }
+		if (area != null) {
+			areaMusic = area;
+			areaMusic.setLooping(true);
+			areaMusic.setVolume(AREA_VOL * Settings.getMusicVolume());
+			areaMusic.play();
+		}
+	}
 	
 	public static MusicProvider getInstance() {
 		if (INSTANCE == null)
@@ -69,6 +105,18 @@ public class MusicProvider extends Actor {
 			// getX() is the fade envelope (0..1); scale it by the user's music-volume setting and the duck multiplier
 			currentMusic.setVolume(Math.max(0f, getX()) * Settings.getMusicVolume() * duck * lively);
 		}
+		// A1: intro countdown — when it expires, crossfade to the pending main track
+		if (introTimer > 0f && pendingMain != null) {
+			introTimer -= delta;
+			if (introTimer <= 0f) {
+				final Music m = pendingMain;
+				pendingMain = null;
+				fadeToMusic(m);
+			}
+		}
+		// A2: keep area ambience volume in sync with the music-volume setting
+		if (areaMusic != null)
+			areaMusic.setVolume(AREA_VOL * Settings.getMusicVolume() * duck);
 	}
 	
 	/**

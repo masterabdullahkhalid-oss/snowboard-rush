@@ -818,6 +818,7 @@ public class Performer extends Group3D implements Disposable, AmbientColorChange
 
 			// C2: award a pending grab (if any) — bonus stacks with flip and landing grade
 			if (pendingGrab != null) {
+				ardash.lato.utils.Sfx.play(ardash.lato.utils.Sfx.Event.GRAB); // A3
 				getGameScreen().gm.addTrickScore(ardash.lato.meta.Rules.grabPoints(pendingGrab), "GRAB " + pendingGrab);
 				pendingGrab = null;
 			}
@@ -833,6 +834,7 @@ public class Performer extends Group3D implements Disposable, AmbientColorChange
 						(isPerfect ? "PERFECT " : "") + ardash.lato.meta.Rules.spinName(spins));
 			} else if (isPerfect && airtime >= 0.4f) {
 				// C3: clean landing (no flip) but great angle — small "PERFECT LANDING" reward
+				ardash.lato.utils.Sfx.play(ardash.lato.utils.Sfx.Event.PERFECT_LANDING); // A3
 				getGameScreen().gm.countPerfectLanding();
 				getGameScreen().gm.addTrickScore(ardash.lato.meta.Rules.PERFECT_BONUS, "PERFECT LANDING");
 				getGameScreen().shake(0.08f, 0.12f); // F13: crisp thump on perfect landing
@@ -967,6 +969,7 @@ public class Performer extends Group3D implements Disposable, AmbientColorChange
 		ardash.lato.utils.Sfx.play(ardash.lato.utils.Sfx.Event.CRASH); // sound hook
 		getGameScreen().triggerHitStop(0.09f); // punchy micro-freeze on impact (reduce-motion aware)
 		getGameScreen().shake(0.7f, 0.45f);    // camera kick on crash
+		getGameScreen().crashSilence();         // A4: music dips silent on impact
 		// F7: slide deceleration → get-up pose at 0.9 s (before the 2 s results dialog)
 		addAction(Actions3D.sequence(
 				Actions3D.delay(0.9f),

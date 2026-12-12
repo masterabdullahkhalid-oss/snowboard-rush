@@ -347,6 +347,7 @@ public class GameManager implements SODChangeListener {
 		coinStreakTimer = COIN_CHAIN_WINDOW;
 		final float pitch = Rules.coinPitch(coinStreak); // 1.00 → ~1.84, capped
 		SoundPlayer.playSound(COIN_DROP_SOUND, 1f, pitch, 0f);
+		if (coinStreak == 5) ardash.lato.utils.Sfx.play(ardash.lato.utils.Sfx.Event.COIN_LINE); // A3: streak sweep
 		if (kind != Rules.COIN_GOLD) // the richer coins ring a second, higher note
 			SoundPlayer.playSound(COIN_DROP_SOUND, 0.8f, Math.min(2f, pitch * (kind == Rules.COIN_AURORA ? 1.5f : 1.25f)), 0f);
 		ardash.lato.utils.Haptics.pulse(ardash.lato.utils.Haptics.COIN);

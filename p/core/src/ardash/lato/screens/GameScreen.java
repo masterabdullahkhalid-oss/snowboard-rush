@@ -122,6 +122,7 @@ public class GameScreen implements Screen {
 	private boolean crashFlashed = false;
 	private boolean pendingRestart = false; // set by the fade-out action; the screen swap happens at the top of render() (never mid-act)
 	private float hitStop = 0f;          // seconds of world-freeze left after an impact (game-feel punch)
+	private boolean intenseMusicActive = false; // A1: true while BG_INTENSE layer is playing
 	private float crashSlow = 0f;        // (F2) seconds of crash slow-mo left — the tumble plays at 30% for a beat
 	// screen-shake: a decaying camera offset applied only around the draw and restored after,
 	// so the follow logic (which translates relatively in Camera3D.update) is never corrupted.
@@ -482,7 +483,12 @@ public class GameScreen implements Screen {
         postProcessor.addEffect( vignette );
         
 //        SoundPlayer.swapMusicTo(MusicAsset.BG);
-        MusicProvider.getInstance().fadeToMusic(A.getMusic(MusicAsset.BG));
+        // A1: play intro layer first, then crossfade to the main BG (falls back gracefully if file missing)
+        try {
+            MusicProvider.getInstance().playWithIntro(A.getMusic(MusicAsset.BG_INTRO), A.getMusic(MusicAsset.BG));
+        } catch (Throwable t) {
+            MusicProvider.getInstance().fadeToMusic(A.getMusic(MusicAsset.BG)); // intro asset missing — skip to main
+        }
 
         // start the looping wind ambience bed under the music (guarded + music-setting-aware)
         try {
@@ -709,7 +715,20 @@ public class GameScreen implements Screen {
 				final float excitement = events.kind() != ardash.lato.meta.Events.NONE || gm.getComboMultiplier() > 1 ? 1f
 						: performer.getCamSpeedPercentage();
 				ardash.lato.actors.MusicProvider.getInstance().setIntensity(excitement);
-				setWindVolume(paused ? WIND_VOL_DUCKED : WIND_VOL * (0.6f + 0.9f * performer.getCamSpeedPercentage()));
+				// A1: swap to intense music layer at high combo (≥10×), back to BG below 5×
+				final int combo = gm.getComboMultiplier();
+				if (combo >= 10 && !intenseMusicActive) {
+					intenseMusicActive = true;
+					try { MusicProvider.getInstance().fadeToMusic(A.getMusic(MusicAsset.BG_INTENSE)); }
+					catch (Throwable ignored) {}
+				} else if (combo < 5 && intenseMusicActive) {
+					intenseMusicActive = false;
+					try { MusicProvider.getInstance().fadeToMusic(A.getMusic(MusicAsset.BG)); }
+					catch (Throwable ignored) {}
+				}
+				// A5: wind swells with speed — quiet at min speed, full at max
+				final float spd = performer.getCamSpeedPercentage();
+				setWindVolume(paused ? WIND_VOL_DUCKED : WIND_VOL * (0.45f + 1.1f * spd));
 				fx.shadowUnderRider(world);
 				if (here != land[0]) {
 					land[0] = here;
@@ -1346,6 +1365,21 @@ public class GameScreen implements Screen {
 	/** Coin-shower celebration — gold coins raining down the HUD (chest / coin-frenzy). Delegated to {@link GameFx}. */
 	public void coinShower() {
 		fx.coinShower();
+	}
+
+	/** A4: brief music silence on crash — instant duck to near-zero, then auto-recover after 0.5 s. */
+	public void crashSilence() {
+		MusicProvider.getInstance().setDucked(true);
+		guiStage.addAction(com.badlogic.gdx.scenes.scene2d.actions.Actions.sequence(
+				com.badlogic.gdx.scenes.scene2d.actions.Actions.delay(0.45f),
+				com.badlogic.gdx.scenes.scene2d.actions.Actions.run(new Runnable() {
+					@Override public void run() { MusicProvider.getInstance().setDucked(false); }
+				})));
+		if (windMusic != null) {
+			final com.badlogic.gdx.audio.Music w = windMusic;
+			final float vol = WIND_VOL_DUCKED * 0.3f;
+			w.setVolume(vol * ardash.lato.Settings.getMusicVolume());
+		}
 	}
 
 	/** Freeze the world for a few frames on an impact. Off under reduce-motion. */

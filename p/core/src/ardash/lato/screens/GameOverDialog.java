@@ -143,7 +143,7 @@ public class GameOverDialog extends AdvancedDialog implements StageAccessor{
 				@Override
 				public boolean touchDown(com.badlogic.gdx.scenes.scene2d.InputEvent event, float x, float y,
 						int pointer, int b) {
-					ardash.lato.utils.Sfx.play(ardash.lato.utils.Sfx.Event.BUTTON);
+					ardash.lato.utils.Sfx.play(ardash.lato.utils.Sfx.Event.UI_TAP); // A6
 					getGameScreen().restartRun(choice);
 					return true;
 				}
