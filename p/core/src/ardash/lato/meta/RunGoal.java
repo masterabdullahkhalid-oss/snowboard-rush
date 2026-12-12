@@ -6,7 +6,7 @@ package ardash.lato.meta;
  */
 public final class RunGoal {
 
-	public static final int ENDLESS = 0, TIME = 1, TRICK = 2, COLLECT = 3, ZEN = 4;
+	public static final int ENDLESS = 0, TIME = 1, TRICK = 2, COLLECT = 3, ZEN = 4, DAILY = 5;
 	public static final String[] NAME = { "Endless", "Time trial", "Trick show", "Coin rush", "Zen" };
 	public static final String[] ABOUT = { "Ride as far as you can", "Beat the clock", "Score with spins",
 			"Gather coins in one run", "Just you and the snow" };

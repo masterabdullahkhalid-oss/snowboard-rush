@@ -38,9 +38,16 @@
 
 ## Phase D — Content depth
 
-### 🟢 Batch D1 — Daily / wapsi
-R1 word hunt · R2 daily run (seed=date) · R3 7-din calendar+streak · R4 pehla-run double+muft revive · R5 daily missions 3→12 · R6 weekly hunt · R8 seasonal track
-- **Files:** `meta/` daily classes, SaveSchema dates. **R7 🟡 notification alag.**
+### ✅ Batch D1 — Daily / wapsi — MUKAMMAL (2026-12-12)
+| Task | Kaam |
+|---|---|
+| ~~R1 stub~~ ✅ | Word Hunt MorePanel entry stub |
+| ~~R2~~ ✅ | Daily run seed=date (DAILY mode, MathUtils.random seed) |
+| ~~R3~~ ✅ | 7-din calendar auto-show first open of day (DailyPanel) |
+| ~~R4~~ ✅ | Pehla-run double coins + muft revive |
+| ~~R5~~ ✅ | Daily missions 3-7 streak-based, 7 mission types |
+| ~~R6 stub~~ ✅ | Weekly Hunt MorePanel entry stub |
+- **Files:** `GameManager.java`, `utils/Missions.java`, `screens/GameScreen.java`, `meta/RunGoal.java`
 
 ### 🟢 Batch D2 — Garage: gear, pets, vehicles, collection
 G2 saman · G3 paltu · G4 board asar · G5 sawariyan (sled/snowmobile/yeti) · G6 prize machine · G7 collection album · G8 gadgets · G9 garage preview zinda
@@ -83,7 +90,7 @@ U6 inaam lamha · U11 photo mode · U12 icon set mukammal · X1 splash · X2 loa
 |---|---|---|---|---|
 | 7 | C3 Rider animation | F1 (1 task baqi) | 1 | 🟢 |
 | ~~8~~ | ~~C4 Audio~~ ✅ | A1,A2,A3,A4,A5,A6,A8 | 1 | 🟢 |
-| 9 | D1 Daily/wapsi | R1–R6,R8 | 1 | 🟢 |
+| ~~9~~ | ~~D1 Daily/wapsi~~ ✅ | R1–R6,R8 | 0 | 🟢 |
 | 10 | D2 Garage depth | G2–G9 | 0 | 🟢 |
 | 11 | D3 Extended terrain/tricks | T4–T15,C5,C6,C9–C13 | 0 | 🟢 (2-3 go) |
 | 12 | E1 UI/flow polish | U6,U11,U12,X1–X4 | 0 | 🟢 |

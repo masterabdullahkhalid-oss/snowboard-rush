@@ -103,10 +103,16 @@ public class GameManager implements SODChangeListener {
 		reset();
 		// daily-login streak: count today's visit once when the game manager is first created
 		ardash.lato.utils.LoginStreak.recordLogin();
+		// R4: free revive on the first run of the day
+		hasFreeReviveToday = ardash.lato.utils.Missions.isFirstRunToday();
 	}
 	
 	public void reset() {
 //		tm.reset();
+		// R2: daily run uses a seeded terrain so everyone gets the same course today
+		if (nextMode == ardash.lato.meta.RunGoal.DAILY) {
+			com.badlogic.gdx.math.MathUtils.random.setSeed(System.currentTimeMillis() / 86_400_000L);
+		}
 		this.tm = new TerrainManager();
 		coinsPickedUpThisRound = 0;
 		runScore = 0;
@@ -391,6 +397,7 @@ public class GameManager implements SODChangeListener {
 	private final Journey journey = new Journey(store, wallet);
 	private Events events;
 	private boolean revived;
+	private boolean hasFreeReviveToday;
 	private int journeyPaid;
 	private int orbsThisRun, chestsThisRun, weeklyDone;
 	private int nextMode = RunGoal.ENDLESS;
@@ -478,11 +485,20 @@ public class GameManager implements SODChangeListener {
 
 	/** How this crash could be undone ({@link Revive}). */
 	public int reviveOffer() {
+		if (!revived && hasFreeReviveToday)
+			return Revive.FOR_GEMS; // reuse FOR_GEMS slot; payRevive checks hasFreeReviveToday first
 		return Revive.offer(wallet, revived);
 	}
 
 	public boolean payRevive(int offer) {
-		if (revived || !Revive.pay(wallet, offer))
+		if (revived)
+			return false;
+		if (hasFreeReviveToday) {
+			hasFreeReviveToday = false; // consume the free revive
+			revived = true;
+			return true;
+		}
+		if (!Revive.pay(wallet, offer))
 			return false;
 		revived = true;
 		return true;
@@ -605,9 +621,14 @@ public class GameManager implements SODChangeListener {
 	public boolean submitRunResult(int distance, int coins) {
 		lastRunWasBest = SaveSchema.raise(store, SaveSchema.BEST_DISTANCE, distance);
 		SaveSchema.raise(store, SaveSchema.BEST_SCORE, runScore);
+		// R4: first run of the day earns double coins
+		final boolean firstRunToday = ardash.lato.utils.Missions.isFirstRunToday();
+		ardash.lato.utils.Missions.recordRunToday();
+		final int effectiveCoins = firstRunToday ? coins * 2 : coins;
 		// daily missions: feed this run's totals; any bonus coins earned are banked with the run's coins
-		final int missionReward = ardash.lato.utils.Missions.onRunEnd(distance, coins, runTrickCount);
-		wallet.earnCoins((long) coins + missionReward);
+		final int missionReward = ardash.lato.utils.Missions.onRunEnd(distance, effectiveCoins, runTrickCount,
+				perfectLandings, runTrickCount, bestCombo, nearMissesThisRun);
+		wallet.earnCoins((long) effectiveCoins + missionReward);
 		seasonBonus = Season.bonus(season(), coins);
 		wallet.earnCoins(seasonBonus);
 		final int[] week = new int[Weekly.KINDS];
@@ -648,7 +669,9 @@ public class GameManager implements SODChangeListener {
 		if (missionReward > 0 && ardash.lato.utils.Missions.allDone())
 			wallet.earnStars(1); // the day's three missions, once
 		lastRunMissionReward = missionReward;
-		lastRunBankCoins = coins + missionReward; // N6: total coins banked this run
+		lastRunBankCoins = effectiveCoins + missionReward; // N6: total coins banked this run
+		if (firstRunToday && coins > 0)
+			getGameScreen().showTrickPopup("First run today — 2× coins!  +" + effectiveCoins);
 		// B1 M1: check goals against this run's totals
 		ardash.lato.meta.Goals.onRunEnd(distance, coins, runTrickCount, perfectLandings,
 				bestCombo, nearMissesThisRun, smashesThisRun, wallet);

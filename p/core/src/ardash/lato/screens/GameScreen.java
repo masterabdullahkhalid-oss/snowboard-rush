@@ -146,6 +146,7 @@ public class GameScreen implements Screen {
 	private ardash.lato.ui.MissionsPanel missionsPanel;
 	private ardash.lato.ui.CollectionPanel collectionPanel;
 	private ardash.lato.ui.MorePanel morePanel;
+	private ardash.lato.ui.Panel dailyPanel;
 	private final java.util.List<ardash.lato.ui.Panel> panels = new java.util.ArrayList<ardash.lato.ui.Panel>();
 	private boolean fromMore;
 	int postcardMetres; // (P9) package-private for GameFx; a milestone postcard is due this frame
@@ -499,6 +500,17 @@ public class GameScreen implements Screen {
             }
         } catch (Throwable t) {
             com.badlogic.gdx.Gdx.app.error("GameScreen", "wind ambience unavailable", t);
+        }
+        // R3: auto-show daily gift calendar on first open of a new day (after 1 s so screen is ready)
+        if (gm.getDailyGift().ready(ardash.lato.ui.DailyPanel.today())) {
+            guiStage.addAction(com.badlogic.gdx.scenes.scene2d.actions.Actions.sequence(
+                    com.badlogic.gdx.scenes.scene2d.actions.Actions.delay(1.0f),
+                    com.badlogic.gdx.scenes.scene2d.actions.Actions.run(new Runnable() {
+                        @Override public void run() {
+                            if (!performer.getState().isStarted())
+                                openPage(dailyPanel);
+                        }
+                    })));
         }
 	}
 
@@ -1482,7 +1494,7 @@ public class GameScreen implements Screen {
 				});
 		collectionPanel = new ardash.lato.ui.CollectionPanel(gm.getTreasures(), gm.getWallet(), host);
 		final ardash.lato.ui.Panel shopPanel = new ardash.lato.ui.ShopPanel(gm.getShop(), gm.getWallet(), host);
-		final ardash.lato.ui.Panel dailyPanel = new ardash.lato.ui.DailyPanel(gm.getDailyGift(), gm.getWallet(), host);
+		dailyPanel = new ardash.lato.ui.DailyPanel(gm.getDailyGift(), gm.getWallet(), host);
 		final ardash.lato.ui.Panel helpPanel = new ardash.lato.ui.HelpPanel(gm.getWallet(), host);
 		final ardash.lato.ui.Panel ranksPanel = new ardash.lato.ui.RanksPanel(gm.getWallet(), host,
 				new ardash.lato.ui.RanksPanel.Source() {
@@ -1540,6 +1552,9 @@ public class GameScreen implements Screen {
 			}
 		});
 		entries.add(tile("Help", "Controls, orbs, credits", ardash.lato.ui.MorePanel.HELP, new Color(0.45f, 0.86f, 1f, 1f), helpPanel));
+		// R1/R6/R8 stubs — visible in menu, full content coming in later batches
+		entries.add(tile("Word Hunt", "Find hidden letters", ardash.lato.ui.MorePanel.COLLECTION, new Color(0.4f, 0.9f, 0.5f, 1f), collectionPanel));
+		entries.add(tile("Weekly", "7-day challenge", ardash.lato.ui.MorePanel.GIFT, new Color(0.9f, 0.6f, 0.3f, 1f), missionsPanel));
 		final ardash.lato.ui.MorePanel.Hero hero = new ardash.lato.ui.MorePanel.Hero() {
 			public com.badlogic.gdx.graphics.g2d.TextureRegion pose() {
 				final ardash.lato.meta.Garage g = gm.getGarage();
