@@ -831,6 +831,7 @@ public class Performer extends Group3D implements Disposable, AmbientColorChange
 				// C3: clean landing (no flip) but great angle — small "PERFECT LANDING" reward
 				getGameScreen().gm.countPerfectLanding();
 				getGameScreen().gm.addTrickScore(ardash.lato.meta.Rules.PERFECT_BONUS, "PERFECT LANDING");
+				getGameScreen().shake(0.08f, 0.12f); // F13: crisp thump on perfect landing
 			} else if (isGood && airtime >= 0.4f) {
 				// C3: decent angle landing — tiny "GOOD LANDING" reward to teach alignment
 				getGameScreen().gm.addTrickScore(15, "GOOD LANDING");
@@ -840,6 +841,8 @@ public class Performer extends Group3D implements Disposable, AmbientColorChange
 				getGameScreen().shake(0.28f, 0.22f); // mild thump landing a big air
 				ardash.lato.utils.Sfx.play(ardash.lato.utils.Sfx.Event.BIG_AIR); // sound hook
 			}
+			// F11: landing camera nudge proportional to airtime (capped to avoid sickness)
+			getGameScreen().landingNudge(Math.min(0.6f, airtime * 0.18f));
 			airSpin = 0f;
 			// C4: a clean landing resets the near-miss chain
 			getGameScreen().gm.resetNearMissChain();

@@ -126,6 +126,8 @@ public class GameScreen implements Screen {
 	// screen-shake: a decaying camera offset applied only around the draw and restored after,
 	// so the follow logic (which translates relatively in Camera3D.update) is never corrupted.
 	private float shakeTime = 0f, shakeDur = 0f, shakeMag = 0f;
+	// F11: landing nudge — a brief downward camera offset on landing (sink then spring back)
+	private float landNudge = 0f; // current extra downward offset in metres (positive = camera looks up)
 	private boolean paused = false;      // world frozen by the pause button (gui/overlay still interactive)
 	private boolean resuming = false;    // (U8) between the resume tap and the 3-2-1 reaching zero: world still frozen, pause UI hidden
 	private ardash.lato.ui.CountIn countIn; // (U8) the 3-2-1 count-in shown while resuming a run
@@ -1302,6 +1304,15 @@ public class GameScreen implements Screen {
 		guiStage.addActor(row);
 	}
 
+	/** F6: snow burst from a tree/obstacle — delegates to GameFx, public so actors3 can call it. */
+	public void treeSnowBurst(float wx, float wy, float wz) { fx.treeSnowBurst(wx, wy, wz); }
+
+	/** F11: a brief downward nudge on landing — the camera dips then springs back. Off under reduce-motion. */
+	public void landingNudge(float mag) {
+		if (!ardash.lato.Settings.isReduceMotion() && mag > landNudge)
+			landNudge = mag;
+	}
+
 	/** Shake the camera with amplitude {@code mag} (world metres) for {@code dur} seconds (decaying). Off under reduce-motion. */
 	public void shake(float mag, float dur) {
 		if (ardash.lato.Settings.isReduceMotion())
@@ -1683,8 +1694,10 @@ public class GameScreen implements Screen {
 		final float mx = performer.getX() + performer.getWidth() * 0.5f, my = performer.getY() + performer.getHeight() * 0.45f;
 		final Vector3 at = stage3d.getViewport().project(new Vector3(mx, my, performer.getZ()));
 		final Vector3 metreOn = stage3d.getViewport().project(new Vector3(mx + 1f, my, performer.getZ()));
-		riderAura.follow(at.x, at.y, metreOn.x - at.x, performer.getGroundSpeed(),
-				performer.getState().isStarted() && !performer.getState().isCrashed() && !paused);
+		final boolean riderLive = performer.getState().isStarted() && !performer.getState().isCrashed() && !paused;
+		riderAura.follow(at.x, at.y, metreOn.x - at.x, performer.getGroundSpeed(), riderLive);
+		// F12: feed on-ground speed for snow-dust — 0 when in the air
+		riderAura.setOnGroundSpeed(riderLive && !performer.getState().isInAir() ? performer.getGroundSpeed() : 0f);
 	}
 
 	@Override
@@ -1785,6 +1798,13 @@ public class GameScreen implements Screen {
 			shy = MathUtils.random(-mag, mag);
 			stage3d.getCamera().position.add(shx, shy, 0f); // draws below call camera.update() which rebuilds the matrices
 		}
+		// F11: landing nudge — spring out quickly, recover over ~0.3 s
+		float nudgeY = 0f;
+		if (landNudge > 0f && !ardash.lato.Settings.isReduceMotion()) {
+			nudgeY = -landNudge; // negative = camera pushed down (view tilts up slightly, feels like landing)
+			landNudge = Math.max(0f, landNudge - delta * 3.5f);
+			stage3d.getCamera().position.add(0f, nudgeY, 0f);
+		}
 
 		postProcessor.capture();
     	backStage.draw();
@@ -1819,6 +1839,9 @@ public class GameScreen implements Screen {
     	if (shx != 0f || shy != 0f) {
     		stage3d.getCamera().position.sub(shx, shy, 0f);
     	}
+    	// undo the F11 nudge offset
+    	if (nudgeY != 0f)
+    		stage3d.getCamera().position.sub(0f, nudgeY, 0f);
 
     	// in-game screenshot: F12 saves the just-drawn frame as a PNG (clean store/press shots)
     	if (Gdx.input.isKeyJustPressed(Keys.F12)) {

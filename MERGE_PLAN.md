@@ -69,14 +69,14 @@
 
 ## Phase C — Feel, animation, audio (polish, physics untouched)
 
-### 🟢 Batch C1 — Camera & juice (sirf render, physics nahi)
+### ✅ Batch C1 — Camera & juice — **MUKAMMAL (2026-12-12)**
 | Task | Kaam |
 |---|---|
-| F5 S | Board ki lakeer, barf ki chamak, narm saaye |
-| F6 S | Radd-e-amal: darakht se barf, parinday, hiran |
-| F11 C | Landing par camera halka dhakka (render offset) |
-| F12 S | Barf ke zarrat raftar ke saath |
-| F13 S | Screen shake: kam magar zordaar (crash/avalanche/landing) |
+| ~~F5 S~~ ✅ | ~~Board ki lakeer, barf ki chamak, narm saaye~~ |
+| ~~F6 S~~ ✅ | ~~Radd-e-amal: darakht se barf, parinday, hiran~~ |
+| ~~F11 C~~ ✅ | ~~Landing par camera halka dhakka (render offset)~~ |
+| ~~F12 S~~ ✅ | ~~Barf ke zarrat raftar ke saath~~ |
+| ~~F13 S~~ ✅ | ~~Screen shake: kam magar zordaar (crash/avalanche/landing)~~ |
 - **Files:** `GameFx`, `LatoStage3D` (render only), particle pools — **Performer physics ko haath nahi**
 - **Verify:** screenshot (lakeer/zarrat), smoothness probe (physics behtar na bigde).
 
@@ -163,7 +163,7 @@ U6 inaam lamha · U11 photo mode · U12 icon set mukammal · X1 splash · X2 loa
 | ~~3~~ | ~~A3 Score/multiplier/power~~ | ~~M2,N7,M11,N6,N3,N4~~ | ~~2~~ | ✅ |
 | ~~4~~ | ~~B1 Levels & goals~~ | ~~M1,M8,M5,U9~~ | ~~1~~ | ✅ |
 | ~~5~~ | ~~B2 Pehla minute & tutorial~~ | ~~O1,O2,O3,O4,O6~~ | ~~2~~ | ✅ |
-| 6 | C1 Camera & juice | F5,F6,F11,F12,F13 | 0 | 🟢 |
+| ~~6~~ | ~~C1 Camera & juice~~ | ~~F5,F6,F11,F12,F13~~ | ~~0~~ | ✅ |
 | 7 | C3 Rider animation | F1,F7,F8,G10 | 1 | 🟢 |
 | 8 | C4 Audio | A1,A2,A3,A4,A5,A6,A8 | 1 | 🟢 |
 | 9 | D1 Daily/wapsi | R1–R6,R8 | 1 | 🟢 |

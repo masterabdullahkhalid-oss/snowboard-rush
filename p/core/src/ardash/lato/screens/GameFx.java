@@ -189,6 +189,36 @@ class GameFx {
 	}
 
 	/**
+	 * F6: Snow burst from a tree/obstacle when the rider passes close — a soft white sparkle shower
+	 * at the obstacle's world position. Off under reduce-motion, no game-state side-effects.
+	 */
+	public void treeSnowBurst(float wx, float wy, float wz) {
+		if (ardash.lato.Settings.isReduceMotion() || gs.guiStage == null || gs.stage3d == null) return;
+		final Vector3 sp = gs.stage3d.getViewport().project(new Vector3(wx, wy, wz));
+		if (sp.z < 0f || sp.z > 1f) return;
+		final float sz = gs.guiStage.getHeight() * 0.025f;
+		final Color snow = new Color(0.92f, 0.96f, 1f, 1f);
+		for (int i = 0; i < 8; i++) {
+			final float ang = i * 45f + MathUtils.random(-20f, 20f);
+			final float dist = sz * MathUtils.random(1.5f, 3.5f);
+			final float size = sz * MathUtils.random(0.4f, 0.9f);
+			final Image flake = new Image(ardash.lato.ui.CoinArt.sparkle());
+			flake.setColor(snow.r, snow.g, snow.b, MathUtils.random(0.5f, 0.9f));
+			flake.setSize(size, size);
+			flake.setOrigin(Align.center);
+			flake.setPosition(sp.x - size * 0.5f, sp.y + sz + MathUtils.random(-sz * 0.5f, sz * 0.5f));
+			flake.setTouchable(Touchable.disabled);
+			final float t = 0.5f + MathUtils.random(0.2f);
+			flake.addAction(Actions.sequence(
+				Actions.parallel(
+					Actions.moveBy(MathUtils.cosDeg(ang) * dist, MathUtils.sinDeg(ang) * dist + sz * 0.5f, t, Interpolation.swingOut),
+					Actions.fadeOut(t, Interpolation.pow2In)),
+				Actions.removeActor()));
+			gs.guiStage.addActor(flake);
+		}
+	}
+
+	/**
 	 * Coin-shower celebration — a burst of gold coins that rain down the top of the screen, for a big
 	 * positive moment (coin frenzy = coins worth double, or a chest). Off under reduce-motion, soft
 	 * self-limiting. Visual-only, nothing outside the HUD stage touched.

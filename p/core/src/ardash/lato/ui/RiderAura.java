@@ -28,6 +28,12 @@ public class RiderAura extends Actor {
 	private int trail;      // the chosen trail colour, 0 = plain snow
 	private float orbFactor = 1f;
 	private boolean shown;
+	// F12: snow-dust particles — only while on the ground at speed
+	private static final int SNOW = 20;
+	private final float[] sx = new float[SNOW], sy = new float[SNOW], sa = new float[SNOW], svx = new float[SNOW], svy = new float[SNOW];
+	private int snNext;
+	private float snWait;
+	private float onGroundSpeed; // m/s, fed each frame; 0 when in air
 	private final Color burstColour = new Color();
 	private float burstAge = 1f;
 
@@ -35,8 +41,8 @@ public class RiderAura extends Actor {
 		this.powers = powers;
 		this.still = reducedMotion;
 		setTouchable(Touchable.disabled);
-		for (int i = 0; i < TRAIL; i++)
-			age[i] = 1f;
+		for (int i = 0; i < TRAIL; i++) age[i] = 1f;
+		for (int i = 0; i < SNOW; i++) sa[i] = 1f;
 	}
 
 	/** The trail colour from the garage and how far the board widens the magnet. */
@@ -44,6 +50,9 @@ public class RiderAura extends Actor {
 		trail = trailColour;
 		orbFactor = magnetFactor;
 	}
+
+	/** F12: set on-ground speed (m/s); pass 0 when in the air to stop emitting snow dust. */
+	public void setOnGroundSpeed(float mps) { onGroundSpeed = mps; }
 
 	/** The rider's centre on screen, the pixels in a metre there, and the speed in m/s; or hide it. */
 	public void follow(float screenX, float screenY, float pixelsPerMetre, float speed, boolean visible) {
@@ -69,11 +78,32 @@ public class RiderAura extends Actor {
 			age[i] = Math.min(1f, age[i] + delta * 1.8f);
 			x[i] -= drift * delta;
 		}
+		// F12: snow dust — emit proportional to ground speed, fade out quickly
+		for (int i = 0; i < SNOW; i++) {
+			if (sa[i] < 1f) {
+				sa[i] = Math.min(1f, sa[i] + delta * 2.8f);
+				sx[i] -= delta * svx[i];
+				sy[i] += delta * svy[i];
+			}
+		}
+		snWait -= delta;
+		if (shown && !still && onGroundSpeed > 4f && snWait <= 0f) {
+			final float rate = 0.04f + 0.012f * Math.max(0f, onGroundSpeed - 4f);
+			snWait = rate;
+			final float spd = onGroundSpeed * metre;
+			svx[snNext] = spd * MathUtils.random(0.5f, 1.1f);
+			svy[snNext] = spd * MathUtils.random(0.05f, 0.35f);
+			sx[snNext] = riderX - metre * MathUtils.random(0.3f, 0.9f);
+			sy[snNext] = riderY - metre * MathUtils.random(0.0f, 0.3f);
+			sa[snNext] = 0f;
+			snNext = (snNext + 1) % SNOW;
+		}
 		wait -= delta;
-		if (shown && !still && wait <= 0f && (trail != 0 || powers.isActive(PowerUps.GOLDEN))) {
-			wait = powers.isActive(PowerUps.GOLDEN) ? 0.035f : 0.07f;
-			x[next] = riderX - metre * MathUtils.random(0.1f, 0.6f);
-			y[next] = riderY - metre * MathUtils.random(0.2f, 0.9f);
+		// F5: always emit a faint white board-line trail even on the default trail (plain snow sparkle)
+		if (shown && !still && wait <= 0f) {
+			wait = powers.isActive(PowerUps.GOLDEN) ? 0.035f : (trail != 0 ? 0.07f : 0.10f);
+			x[next] = riderX - metre * MathUtils.random(0.1f, 0.5f);
+			y[next] = riderY - metre * MathUtils.random(0.1f, 0.7f);
 			age[next] = 0f;
 			next = (next + 1) % TRAIL;
 		}
@@ -92,6 +122,16 @@ public class RiderAura extends Actor {
 			RiderLook.trail(powers.isActive(PowerUps.GOLDEN) ? 1 : trail, time - age[i], c);
 			batch.setColor(c.r, c.g, c.b, (1f - age[i]) * parentAlpha);
 			batch.draw(CoinArt.sparkle(), x[i] - s * 0.5f, y[i] - s * 0.5f, s, s);
+		}
+		// F12: snow dust — small white sparkles behind the board
+		if (!still) {
+			for (int i = 0; i < SNOW; i++) {
+				if (sa[i] >= 1f) continue;
+				final float fade = 1f - sa[i];
+				final float sz = metre * 0.22f * fade;
+				batch.setColor(0.92f, 0.96f, 1f, 0.70f * fade * parentAlpha);
+				batch.draw(CoinArt.sparkle(), sx[i] - sz * 0.5f, sy[i] - sz * 0.5f, sz, sz);
+			}
 		}
 		if (powers.isActive(PowerUps.TURBO) && !still) {
 			final Color tint = PowerArt.tint(PowerUps.TURBO);
