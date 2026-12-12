@@ -272,6 +272,8 @@ public class GameManager implements SODChangeListener {
 					ardash.lato.ui.PowerArt.name(kind) + "!"));
 			if (kind == PowerUps.FRENZY)
 				getGameScreen().coinShower();
+			if (kind == PowerUps.GLIDER)
+				getGameScreen().performer.startGlide(); // C6: tell Performer to soar
 		} catch (RuntimeException ignored) {
 			// no game screen during teardown — the power-up still runs
 		}
@@ -693,6 +695,9 @@ public class GameManager implements SODChangeListener {
 			com.badlogic.gdx.Gdx.app.log("FUNNEL", "run=" + totalRuns + " dist=" + distance + " coins=" + coins + " grade=" + getRunGrade(distance));
 		// online leaderboard: submit the (updated) best distance (no-op until Play Games is wired + signed in)
 		ardash.lato.utils.Leaderboard.submitBestDistance(getBestDistance());
+		// P5: upload save to cloud after every run (best-effort, no-op if not signed in)
+		if (game.cloudSave.isAvailable())
+			game.cloudSave.upload(ardash.lato.meta.SaveSchema.toJson(store));
 		return lastRunWasBest;
 	}
 

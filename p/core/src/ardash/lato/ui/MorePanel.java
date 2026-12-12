@@ -12,6 +12,8 @@ import ardash.lato.meta.Wallet;
 public class MorePanel extends Panel {
 
 	public static final int COLLECTION = 0, SHOP = 1, GIFT = 2, HELP = 3, SETTINGS = 4, MISSIONS = 5, MODES = 6;
+	// U12: dedicated icons for new entries
+	public static final int WORD_HUNT = 7, WEEKLY = 8, PRIZE_MACHINE = 9, PETS = 10, VEHICLES = 11, GADGETS = 12;
 
 	/** The player's own rider, shown beside the tiles. */
 	public interface Hero {
@@ -158,6 +160,43 @@ public class MorePanel extends Panel {
 			pen.line(batch, cx, cy + r * 0.75f, cx + r * 0.5f, cy + r * 1.1f, r * 0.26f, tint(GOLD, 1f));
 		} else if (kind == HELP) {
 			centred(batch, "?", cx, cy - r * 0.95f, r * 1.9f, tint(WHITE, 1f));
+		} else if (kind == WORD_HUNT) { // U12: magnifying glass over letters
+			pen.dot(batch, cx - r * 0.1f, cy + r * 0.1f, r * 1.0f, tint(WHITE, 0.25f));
+			pen.dot(batch, cx - r * 0.1f, cy + r * 0.1f, r * 0.72f, tint(NIGHT, 1f));
+			pen.line(batch, cx - r * 0.1f, cy + r * 0.1f, cx - r * 0.1f, cy - r * 0.6f, r * 0.26f, tint(color, 1f));
+			centred(batch, "A", cx - r * 0.1f, cy - r * 0.3f, r * 1.0f, tint(WHITE, 1f));
+			pen.line(batch, cx + r * 0.6f, cy - r * 0.6f, cx + r * 1.1f, cy - r * 1.1f, r * 0.28f, tint(WHITE, 1f));
+		} else if (kind == WEEKLY) { // U12: calendar with a star
+			pen.roundRect(batch, cx - r, cy - r * 0.9f, r * 2f, r * 1.8f, r * 0.2f, tint(color, 0.9f));
+			pen.line(batch, cx - r * 0.9f, cy + r * 0.3f, cx + r * 0.9f, cy + r * 0.3f, r * 0.12f, tint(WHITE, 0.5f));
+			pen.line(batch, cx - r * 0.5f, cy + r * 0.9f, cx - r * 0.5f, cy + r * 0.6f, r * 0.18f, tint(WHITE, 1f));
+			pen.line(batch, cx + r * 0.5f, cy + r * 0.9f, cx + r * 0.5f, cy + r * 0.6f, r * 0.18f, tint(WHITE, 1f));
+			pen.dot(batch, cx, cy - r * 0.2f, r * 0.5f, tint(GOLD, 1f));
+		} else if (kind == PRIZE_MACHINE) { // U12: spinning dial
+			pen.dot(batch, cx, cy, r * 1.1f, tint(color, 0.8f));
+			pen.dot(batch, cx, cy, r * 0.72f, tint(NIGHT, 1f));
+			pen.dot(batch, cx, cy + r * 0.9f, r * 0.28f, tint(GOLD, 1f));
+			pen.line(batch, cx, cy, cx + r * 0.6f, cy + r * 0.3f, r * 0.18f, tint(WHITE, 1f));
+			pen.line(batch, cx, cy, cx - r * 0.1f, cy + r * 0.65f, r * 0.14f, tint(WHITE, 0.6f));
+		} else if (kind == PETS) { // U12: simple paw print
+			pen.dot(batch, cx, cy - r * 0.2f, r * 0.7f, tint(color, 1f));
+			pen.dot(batch, cx - r * 0.65f, cy + r * 0.6f, r * 0.32f, tint(color, 1f));
+			pen.dot(batch, cx + r * 0.65f, cy + r * 0.6f, r * 0.32f, tint(color, 1f));
+			pen.dot(batch, cx - r * 1.0f, cy - r * 0.1f, r * 0.26f, tint(color, 1f));
+			pen.dot(batch, cx + r * 1.0f, cy - r * 0.1f, r * 0.26f, tint(color, 1f));
+		} else if (kind == VEHICLES) { // U12: sled silhouette (two runners + seat)
+			pen.line(batch, cx - r * 1.0f, cy - r * 0.4f, cx + r * 1.0f, cy - r * 0.4f, r * 0.18f, tint(WHITE, 1f));
+			pen.line(batch, cx - r * 0.7f, cy + r * 0.3f, cx + r * 0.7f, cy + r * 0.3f, r * 0.26f, tint(color, 1f));
+			pen.line(batch, cx - r * 0.9f, cy - r * 0.4f, cx - r * 0.7f, cy + r * 0.3f, r * 0.18f, tint(WHITE, 0.7f));
+			pen.line(batch, cx + r * 0.9f, cy - r * 0.4f, cx + r * 0.7f, cy + r * 0.3f, r * 0.18f, tint(WHITE, 0.7f));
+		} else if (kind == GADGETS) { // U12: gear / cog
+			pen.dot(batch, cx, cy, r * 0.9f, tint(color, 0.8f));
+			pen.dot(batch, cx, cy, r * 0.46f, tint(NIGHT, 1f));
+			for (int k = 0; k < 6; k++) {
+				final float a = k * 60f;
+				pen.dot(batch, cx + MathUtils.cosDeg(a) * r * 0.9f, cy + MathUtils.sinDeg(a) * r * 0.9f,
+						r * 0.28f, tint(color, 1f));
+			}
 		} else {
 			for (int k = 0; k < 8; k++) {
 				final float a = k * 45f + time * 12f;

@@ -55,6 +55,13 @@ public class SkyPlane extends Group implements StageAccessor, Disposable, SkyCol
 	private float cloudDayAlpha = 1f;   // 1 by day, dimmer at night (eased)
 	private float cloudDayTarget = 1f;
 
+	// Aurora Borealis: animated curtains of green/cyan/purple light, visible at night in cold biomes.
+	// Self-contained: ShapeRenderer pass with additive blending, nothing outside the sky touched.
+	private float auroraAlpha = 0f;        // current opacity (eased toward target)
+	private float auroraTarget = 0f;       // 1f when night + cold biome, else 0f
+	private float auroraPhase = 0f;        // animation phase advancing each frame
+	private boolean auroraInColdBiome = false; // set by GameScreen when biome >= ICE
+
 	public interface SkyPlaneListener{
 		void onSunDirectionChanged(float newAngle);
 	}
@@ -254,6 +261,15 @@ public class SkyPlane extends Group implements StageAccessor, Disposable, SkyCol
 		super.act(delta);
 		updateBirds(delta);
 		updateClouds(delta);
+		auroraPhase += delta * 0.35f;
+		if (auroraAlpha < auroraTarget) auroraAlpha = Math.min(auroraTarget, auroraAlpha + delta / 10f);
+		else if (auroraAlpha > auroraTarget) auroraAlpha = Math.max(auroraTarget, auroraAlpha - delta / 10f);
+	}
+
+	/** Called by GameScreen when the biome changes — enables or disables the aurora based on whether we
+	 *  are in a cold biome (ICE / TUNDRA / GLACIER, indices 3-5 in World.Biome). */
+	public void setAuroraInColdBiome(boolean inColdBiome) {
+		auroraInColdBiome = inColdBiome;
 	}
 
 	/** Ease the cloud day/night alpha, seed the clouds on first use, and drift them across the sky with wrap-around. */
@@ -382,6 +398,11 @@ public class SkyPlane extends Group implements StageAccessor, Disposable, SkyCol
 			sr.end();
 		}
 
+		// Aurora Borealis curtains (additive blending, only when alpha > 0)
+		if (auroraAlpha > 0.01f) {
+			drawAurora(auroraAlpha * color.a * parentAlpha);
+		}
+
 		Gdx.gl.glLineWidth(1f);
 		Gdx.gl.glDisable(com.badlogic.gdx.graphics.GL20.GL_BLEND);
 		sr.setColor(Color.WHITE);
@@ -417,6 +438,8 @@ public class SkyPlane extends Group implements StageAccessor, Disposable, SkyCol
 		sunRotor.setRotation(percentOfDayOver * -360f);
 		birdDayTarget = (hourOfDay > 6f && hourOfDay < 18.5f) ? 1f : 0f; // birds fly by day, roost at night
 		cloudDayTarget = (hourOfDay > 6f && hourOfDay < 18.5f) ? 1f : 0.3f; // clouds dim but linger through the night
+		final boolean isNight = (hourOfDay < 5f || hourOfDay > 19.5f);
+		auroraTarget = (isNight && auroraInColdBiome) ? 0.85f : 0f;
 		for (SkyPlaneListener listener : listeners) {
 			listener.onSunDirectionChanged(sunRotor.getRotation());
 		}
@@ -444,6 +467,55 @@ public class SkyPlane extends Group implements StageAccessor, Disposable, SkyCol
 	public void addListener (SkyPlaneListener l)
 	{
 		listeners.add(l);
+	}
+
+	/** Draw 3 animated sine-wave light curtains in additive blending. Each band has its own colour and phase
+	 *  offset so they ripple independently, giving the classic aurora shimmer. */
+	private void drawAurora(float alpha) {
+		final float w = Gdx.graphics.getWidth();
+		final float h = Gdx.graphics.getHeight();
+		// additive blending: src + dst — colours accumulate to white, never darken, giving a glow feel
+		Gdx.gl.glEnable(com.badlogic.gdx.graphics.GL20.GL_BLEND);
+		Gdx.gl.glBlendFunc(com.badlogic.gdx.graphics.GL20.GL_SRC_ALPHA, com.badlogic.gdx.graphics.GL20.GL_ONE);
+
+		// band definition: { baseYFraction, amplitude(h fraction), freq, phaseOffset, r, g, b, bandAlpha }
+		final float[][] bands = {
+			{ 0.73f, 0.07f, 2.3f, 0f,    0.05f, 0.85f, 0.40f, 0.60f }, // green
+			{ 0.66f, 0.05f, 1.7f, 1.4f,  0.05f, 0.75f, 0.90f, 0.45f }, // cyan
+			{ 0.79f, 0.04f, 3.0f, 2.8f,  0.55f, 0.25f, 0.90f, 0.30f }, // purple
+		};
+		final int SEG = 80;
+		final float dx = w / SEG;
+
+		Gdx.gl.glLineWidth(3f);
+		sr.begin(ShapeRenderer.ShapeType.Line);
+		for (final float[] b : bands) {
+			final float baseY   = h * b[0];
+			final float amp     = h * b[1];
+			final float freq    = b[2];
+			final float phOff   = b[3];
+			final float bandA   = alpha * b[7];
+			// primary bright band
+			sr.setColor(b[4], b[5], b[6], bandA);
+			for (int i = 0; i < SEG; i++) {
+				final float x1 = i * dx, x2 = (i + 1) * dx;
+				final float y1 = baseY + amp * MathUtils.sin(x1 / w * MathUtils.PI2 * freq + auroraPhase + phOff);
+				final float y2 = baseY + amp * MathUtils.sin(x2 / w * MathUtils.PI2 * freq + auroraPhase + phOff);
+				sr.line(x1, y1, x2, y2);
+			}
+			// softer halo band slightly above — gives vertical depth
+			sr.setColor(b[4], b[5], b[6], bandA * 0.28f);
+			for (int i = 0; i < SEG; i++) {
+				final float x1 = i * dx, x2 = (i + 1) * dx;
+				final float y1 = baseY + h * 0.025f + amp * MathUtils.sin(x1 / w * MathUtils.PI2 * freq + auroraPhase + phOff + 0.3f);
+				final float y2 = baseY + h * 0.025f + amp * MathUtils.sin(x2 / w * MathUtils.PI2 * freq + auroraPhase + phOff + 0.3f);
+				sr.line(x1, y1, x2, y2);
+			}
+		}
+		sr.end();
+		Gdx.gl.glLineWidth(1f);
+		// restore normal alpha blending for whatever follows
+		Gdx.gl.glBlendFunc(com.badlogic.gdx.graphics.GL20.GL_SRC_ALPHA, com.badlogic.gdx.graphics.GL20.GL_ONE_MINUS_SRC_ALPHA);
 	}
 
 	@Override

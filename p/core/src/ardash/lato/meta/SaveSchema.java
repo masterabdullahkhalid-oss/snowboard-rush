@@ -142,6 +142,56 @@ public final class SaveSchema {
 		return readOr(s, key, true, 0);
 	}
 
+	/**
+	 * P5: Export the full save as a compact JSON string for cloud upload.
+	 * Only the keys tracked by SaveSchema are exported; settings stay local.
+	 */
+	public static String toJson(SaveStore s) {
+		final String[] keys = { VERSION_KEY, BEST_DISTANCE, BEST_SCORE, TOTAL_COINS, WALLET_COINS, GEMS, STARS,
+				"lettersS", "lettersR", "lettersA", "keys", "boardParts", "trailOwned", "postcards",
+				"boardOwned", "boardSel", "boardLvl1", "boardLvl2", "boardLvl3", "boardLvl4", "boardLvl5",
+				"charOwned", "charSel", "trailSel", "giftDay", "giftStreak", "startShield", "startMagnet",
+				"winsEndless", "winsTime", "winsTrick", "winsCoin", "starEndless", "starTime", "starTrick",
+				"starCoin", "winsZen", "starZen", "journeyStep", "journeyCount",
+				"week", "week0", "week1", "week2", "weekPaid" };
+		final StringBuilder sb = new StringBuilder("{");
+		boolean first = true;
+		for (String k : keys) {
+			if (!s.has(k)) continue;
+			if (!first) sb.append(',');
+			first = false;
+			sb.append('"').append(k).append("\":").append(s.readInt(k));
+		}
+		sb.append('}');
+		return sb.toString();
+	}
+
+	/**
+	 * P5: Import a JSON save blob (as produced by {@link #toJson}) into the store.
+	 * Only values strictly greater than the local value are written, so local progress is never lost.
+	 */
+	public static void mergeFromJson(SaveStore s, String json) {
+		if (json == null || json.isEmpty()) return;
+		try {
+			// minimal JSON parser — no dependency on libGDX Json (pure Java, works in unit tests)
+			json = json.trim();
+			if (!json.startsWith("{") || !json.endsWith("}")) return;
+			final String body = json.substring(1, json.length() - 1);
+			for (final String pair : body.split(",")) {
+				final int colon = pair.indexOf(':');
+				if (colon < 0) continue;
+				final String key = pair.substring(0, colon).trim().replace("\"", "");
+				final long cloudVal = Long.parseLong(pair.substring(colon + 1).trim());
+				final long localVal = s.has(key) ? readOr(s, key, true, 0) : Long.MIN_VALUE;
+				if (cloudVal > localVal)
+					put(s, key, true, cloudVal);
+			}
+			s.flush();
+		} catch (Exception ignored) {
+			// corrupt cloud save — keep local data untouched
+		}
+	}
+
 	private SaveSchema() {
 	}
 }

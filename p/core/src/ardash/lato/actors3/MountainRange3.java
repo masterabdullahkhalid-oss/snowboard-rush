@@ -40,53 +40,81 @@ public class MountainRange3 extends Group3D{
 	public static final float MOUNT_SIZE = GameScreen.WORLD_WIDTH * 1.19275f;//0.275f;
 	private final float distanceBetweenPieces = MOUNT_SIZE*0.77f; //0.77 of above
 	private final float VARIANCE = (MOUNT_SIZE + distanceBetweenPieces) / 16f; //(avg of 2 val above) / 4
-	private final Color MOUNT_COLOR = new Color(68 / 255f, 145 / 255f, 140 / 255f, 1f);
+	/** Default teal color kept for the backward-compatible no-color constructor. */
+	private static final Color DEFAULT_MOUNT_COLOR = new Color(68 / 255f, 145 / 255f, 140 / 255f, 1f);
 	private Color ambientColor = EnvColors.DAY.ambient;
-	
+
 	public MountainRange3(int numPieces, float stretchX) {
-		this.numPieces =numPieces;
+		this(numPieces, stretchX, DEFAULT_MOUNT_COLOR);
+	}
+
+	/** @param baseColor body colour of every peak in this range (use progressively lighter colours for farther layers). */
+	public MountainRange3(int numPieces, float stretchX, Color baseColor) {
+		this.numPieces = numPieces;
 		this.STRETCH_X = stretchX;
-		// we'll make copies of this master-mountain :-)
-		Image3D masterimg = new Image3D(1, 1, MOUNT_COLOR, new ModelBuilder()) {
+		// master mountain — all peaks are copies of this mesh
+		Image3D masterimg = new Image3D(1, 1, baseColor, new ModelBuilder()) {
 			private Vector3 position = new Vector3();
 			@Override
 			public boolean isCulled(Camera3D cam) {
-				// mountains have special culling algorithm
 		        this.transform.getTranslation(position);
 		        return !cam.frustum.pointInFrustum(position);
 			}
 		};
-		for (int i=0; i< numPieces; i++)
-		{
-//			Triangle3D img = new Triangle3D(new Vector3(0, 0, 0), Color.WHITE,new Vector3(1, 0, 0), Color.WHITE,new Vector3(0, 1, 0), Color.WHITE, null);
-			Image3D img = new Image3D(1, 1, masterimg){
+		// master snow cap — small white diamond placed above each peak
+		final Color capColor = new Color(0.90f, 0.94f, 1f, 1f);
+		Image3D masterCap = new Image3D(1, 1, capColor, new ModelBuilder()) {
+			private Vector3 position = new Vector3();
+			@Override
+			public boolean isCulled(Camera3D cam) {
+		        this.transform.getTranslation(position);
+		        return !cam.frustum.pointInFrustum(position);
+			}
+		};
+		for (int i = 0; i < numPieces; i++) {
+			final float px = distanceBetweenPieces * i + MathUtils.random(-VARIANCE, VARIANCE);
+			final float py = MathUtils.random(-VARIANCE, VARIANCE);
+			final float pz = 3 + (i % 2) * 0.01f;
+
+			// main mountain body
+			Image3D img = new Image3D(1, 1, masterimg) {
 				private Vector3 position = new Vector3();
 				@Override
 				public boolean isCulled(Camera3D cam) {
-					// mountains have special culling algorithm
 			        this.transform.getTranslation(position);
-			        if (cam.frustum.pointInFrustum(position))
-			        	return false;
-			        position.x+=MOUNT_SIZE;
-			        if (cam.frustum.pointInFrustum(position))
-			        	return false;
-			        position.x-=MOUNT_SIZE*2f;
-			        if (cam.frustum.pointInFrustum(position))
-			        	return false;
+			        if (cam.frustum.pointInFrustum(position)) return false;
+			        position.x += MOUNT_SIZE;
+			        if (cam.frustum.pointInFrustum(position)) return false;
+			        position.x -= MOUNT_SIZE * 2f;
+			        if (cam.frustum.pointInFrustum(position)) return false;
 			        return true;
 				}
 			};
-			img.rotateYaw(45f+180f);
+			img.rotateYaw(45f + 180f);
 			img.rotateYaw(MathUtils.random(-2f, 2f));
 			img.setScale(MOUNT_SIZE);
-			img.translate(distanceBetweenPieces*i + MathUtils.random(-VARIANCE, VARIANCE), MathUtils.random(-VARIANCE, VARIANCE), 3+(i%2)*0.01f);
-//			img.translate(MOUNT_SIZE*i,0, 0);
-//			img.rotateYaw(20);
+			img.translate(px, py, pz);
 			addActor(img);
-			img.setName("Mountain"+i);
-//			img.setColor(ambientColor);
+			img.setName("Mountain" + i);
+
+			// snow cap: smaller white diamond sitting over the upper third of the peak
+			Image3D cap = new Image3D(1, 1, masterCap) {
+				private Vector3 position = new Vector3();
+				@Override
+				public boolean isCulled(Camera3D cam) {
+			        this.transform.getTranslation(position);
+			        return !cam.frustum.pointInFrustum(position);
+				}
+			};
+			cap.rotateYaw(45f + 180f);
+			cap.rotateYaw(MathUtils.random(-1.5f, 1.5f));
+			cap.setScale(MOUNT_SIZE * 0.38f);
+			// offset upward by ~20 % of full mountain height so cap sits at the peak
+			cap.translate(px, py + MOUNT_SIZE * 0.19f, pz - 0.05f);
+			addActor(cap);
+			cap.setName("SnowCap" + i);
 		}
-		setScale(STRETCH_X,1f,1f);  // stretch all sidewards: long mountains
+		setScale(STRETCH_X, 1f, 1f); // stretch all sidewards: long mountains
 //		rotateYaw(45f);
 //		scale(0.00500f);
 //		translate(60, -60, 0);

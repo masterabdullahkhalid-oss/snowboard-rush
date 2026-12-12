@@ -71,12 +71,13 @@
 | ~~C5~~ ✅ | BouncePad actor — green springy pad, launches rider ~6m high, +50 trick score |
 | ~~C9~~ ✅ | TrickBookPanel — 12 tricks, how-to, points, in MorePanel |
 | ~~C12~~ ✅ | SkiJumpRamp section — kicker + landing bowl, spawns in terrain tier≥1 |
-| T4 🟡 | Avalanche hazard — Events.AVALANCHE exists, full section later |
-| T5 🟡 | Tunnel/pul — section stub later |
+| ~~T4~~ ✅ | Avalanche hazard — AvalancheSection.java, steep chute 60-90m, spawns tier≥1 |
+| ~~T5~~ ✅ | Tunnel/pul — TunnelSection.java, 40m flat compressed arch, spawns tier≥2 |
 | T9–T10 🟡 | Upar raasta / night edge — later batch |
-| C6 🟡 | Glider — power-up, needs new PlayerState |
-| C10–C11 🟡 | Perfect-slope detector / chalti rail — later batch |
-| C13 🟡 | Trampoline/zipline — terrain section, later batch |
+| ~~C6~~ ✅ | Glider — PowerUps.GLIDER=8, PowerArt SDF icon, startGlide() upward velocity stub |
+| ~~C10~~ ✅ | Perfect-slope detector — PerfectSlopeDetector.java, 3s good-slope → 120pts "PERFECT SLOPE!" |
+| ~~C11~~ ✅ | Chalti rail — MovingRail.java + MovingRailSection.java (trampoline→elevated rail combo) |
+| ~~C13~~ ✅ | Trampoline — Trampoline.java, LAUNCH_V=14, +75 trick score "TRAMPOLINE!" |
 - **Files:** `meta/World.java`, `actors3/BouncePad.java`, `terrain/SkiJumpRamp.java`, `terrain/TerrainManager.java`, `ui/TrickBookPanel.java`, `screens/GameScreen.java`
 
 ---
@@ -91,8 +92,8 @@
 | ~~X3~~ ✅ | Screen transition: snow-white flash (0.08s) → black fade (0.32s) for "burst through snow" feel |
 | ~~U6~~ ✅ | BigRewardOverlay — golden banner + bounceOut slide-in jab missions complete hon |
 | U11 🟡 | Photo mode — pause screen mein screenshot button pehle se hai; dedicated panel baad mein |
-| U12 🟡 | Icon set — MorePanel icons ka full set, baad mein |
-| X4 🟡 | Title→ride cinematic camera — baad mein |
+| ~~U12~~ ✅ | Icon set — 6 naye MorePanel icons: WORD_HUNT, WEEKLY, PRIZE_MACHINE, PETS, VEHICLES, GADGETS |
+| ~~X4~~ ✅ | Cinematic camera fly-in — 2.5s ease-in from zoomed-out/high to play position on each run start |
 - **Files:** `screens/SplashScreen.java`, `screens/LoadingScreen.java`, `screens/GameScreen.java`, `ui/BigRewardOverlay.java`, `GameManager.java`
 - **Files:** `ui/IconArt`, `LoadingScreen`, transitions
 
@@ -107,8 +108,8 @@
 | ~~P10~~ ✅ | Analytics: session_start, run_start, reviveOffered/Decision, shopOpened, dailyClaimed, missionsComplete | 🟢 |
 | P2 **M** | 60fps + 10-min garmi test | 📱 |
 | P6 **M** | Crash nigrani | 📱 |
-| P7 **M** | Store: naam, description, video | 🟡/manual |
-| P5 S | Cloud save | 🟡 |
+| ~~P7~~ ✅ | Store listing updated: Glider + new terrain + cloud save mention; v1.2.6 changelog written | 🟡/manual |
+| ~~P5~~ ✅ | Cloud save — CloudSave interface, GpgsCloudSave (GPGS Snapshots), SaveSchema toJson/mergeFromJson | 🟡 |
 | P11 **M** | GPLv3 source-link faisla | 🟡 |
 | ~~B2~~ ✅ | Notification/themed icon: `ic_notification.xml` + `<monochrome>` in adaptive icon (Android 13+) | 🟢 |
 - **Note:** P2/P6 phone par; P5/P7/P11 aap ke faisle/manual.

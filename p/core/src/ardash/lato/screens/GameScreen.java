@@ -108,6 +108,7 @@ public class GameScreen implements Screen {
 	public LatoStage3D stage3d;
 	public FlarePlane flarePlane;
 	public Performer performer;
+	SkyPlane skyPlane;
 	public Image3D titleText;
 	public Image fadeOverlay;            // full-screen transition fade (black)
 	public Image flashOverlay;           // full-screen impact flash (white)
@@ -237,7 +238,7 @@ public class GameScreen implements Screen {
 		weather.addSunColourChangeListener(flarePlane);
 
 		
-		final SkyPlane skyPlane = new SkyPlane(MAX_WORLD_WIDTH,WORLD_HEIGHT);
+		skyPlane = new SkyPlane(MAX_WORLD_WIDTH,WORLD_HEIGHT);
 		backStage.addActor(skyPlane);
 		weather.addSkyColourChangeListener(skyPlane);
 		weather.addFogColourChangeListener(skyPlane);
@@ -255,10 +256,18 @@ public class GameScreen implements Screen {
 			}
 		});
 		
+		// Layer colours: closest (i=0) = dark pine-green, farthest (i=3) = pale haze.
+		// Progressively lighter so depth reads immediately; snow caps are added automatically in MountainRange3.
+		final com.badlogic.gdx.graphics.Color[] mountColors = {
+			new com.badlogic.gdx.graphics.Color(0.20f, 0.32f, 0.26f, 1f), // i=0 dark pine
+			new com.badlogic.gdx.graphics.Color(0.33f, 0.46f, 0.54f, 1f), // i=1 slate-blue
+			new com.badlogic.gdx.graphics.Color(0.52f, 0.63f, 0.70f, 1f), // i=2 mid grey-blue
+			new com.badlogic.gdx.graphics.Color(0.80f, 0.86f, 0.90f, 1f), // i=3 pale haze
+		};
 		for (int i = 0; i<4 ; i++)
 		{
 			final int numMountains = 20;
-			final MountainRange3 mr = new MountainRange3(numMountains, i*0.2f + 1.5f);
+			final MountainRange3 mr = new MountainRange3(numMountains, i*0.2f + 1.5f, mountColors[i]);
 			mountainStage3d.addActor(mr);
 			mr.setName("MountainRange"+i);
 			
@@ -514,6 +523,28 @@ public class GameScreen implements Screen {
                         }
                     })));
         }
+        // X4: cinematic intro fly-in — camera starts wide+high and eases into the play position
+        cinematicTimer = CINEMATIC_DURATION;
+	}
+
+	// X4: 2.5-second cinematic fly-in on each new run
+	private static final float CINEMATIC_DURATION = 2.5f;
+	private float cinematicTimer = 0f; // counts down from CINEMATIC_DURATION; 0 = done
+
+	/** Called each frame while the cinematic is playing; eases the camera from wide to normal. */
+	private void updateCinematic(float delta) {
+		if (cinematicTimer <= 0f) return;
+		cinematicTimer = Math.max(0f, cinematicTimer - delta);
+		final float t = 1f - cinematicTimer / CINEMATIC_DURATION; // 0..1
+		// smooth-step easing
+		final float ease = t * t * (3f - 2f * t);
+		final Camera3D cam = (Camera3D) stage3d.getCamera();
+		final float normalZ = cam.getZ(); // current physics-driven z
+		// fly-in: extra height (up) + extra zoom-out that narrows to 0
+		final float extraZ = MathUtils.lerp(55f, 0f, ease);
+		final float camY = performer.getCamSpot().y + MathUtils.lerp(12f, 0f, ease);
+		cam.moveTo(performer.getCamSpot().x, camY, normalZ + extraZ, 0f);
+		cam.update();
 	}
 
 	private ShaderProvider getShaderP(LatoShaders type) {
@@ -715,6 +746,7 @@ public class GameScreen implements Screen {
 				gm.tickGoal(delta, performer.getTraveledDistanceMeters());
 				final int here = ardash.lato.meta.World.biomeAt(performer.getTraveledDistanceMeters());
 				ardash.lato.utils.Ambience.tick(delta, here);
+				skyPlane.setAuroraInColdBiome(here >= 3); // ICE=3, TUNDRA=4, GLACIER=5
 				final ardash.lato.meta.Events events = gm.getEvents();
 				final int before = events.kind();
 				final int ridden = events.update(delta, performer.getTraveledDistanceMeters(), MathUtils.random());
@@ -1583,12 +1615,12 @@ public class GameScreen implements Screen {
 		});
 		entries.add(tile("Help", "Controls, orbs, credits", ardash.lato.ui.MorePanel.HELP, new Color(0.45f, 0.86f, 1f, 1f), helpPanel));
 		// R1/R6/R8 stubs — visible in menu, full content coming in later batches
-		entries.add(tile("Word Hunt", "Find hidden letters", ardash.lato.ui.MorePanel.COLLECTION, new Color(0.4f, 0.9f, 0.5f, 1f), collectionPanel));
-		entries.add(tile("Weekly", "7-day challenge", ardash.lato.ui.MorePanel.GIFT, new Color(0.9f, 0.6f, 0.3f, 1f), missionsPanel));
-		entries.add(tile("Prize Machine", "Spin for gems and coins", ardash.lato.ui.MorePanel.SHOP, new Color(0.95f, 0.75f, 0.2f, 1f), prizeMachinePanel));
-		entries.add(tile("Pets", "Companions on the slope", ardash.lato.ui.MorePanel.COLLECTION, new Color(0.7f, 0.9f, 1f, 1f), petPanel));
-		entries.add(tile("Vehicles", "Sled, snowmobile, yeti", ardash.lato.ui.MorePanel.MODES, new Color(0.5f, 0.8f, 1f, 1f), vehiclesPanel));
-		entries.add(tile("Gadgets", "Equip before each run", ardash.lato.ui.MorePanel.SHOP, new Color(1f, 0.6f, 0.3f, 1f), gadgetsPanel));
+		entries.add(tile("Word Hunt", "Find hidden letters", ardash.lato.ui.MorePanel.WORD_HUNT, new Color(0.4f, 0.9f, 0.5f, 1f), collectionPanel));
+		entries.add(tile("Weekly", "7-day challenge", ardash.lato.ui.MorePanel.WEEKLY, new Color(0.9f, 0.6f, 0.3f, 1f), missionsPanel));
+		entries.add(tile("Prize Machine", "Spin for gems and coins", ardash.lato.ui.MorePanel.PRIZE_MACHINE, new Color(0.95f, 0.75f, 0.2f, 1f), prizeMachinePanel));
+		entries.add(tile("Pets", "Companions on the slope", ardash.lato.ui.MorePanel.PETS, new Color(0.7f, 0.9f, 1f, 1f), petPanel));
+		entries.add(tile("Vehicles", "Sled, snowmobile, yeti", ardash.lato.ui.MorePanel.VEHICLES, new Color(0.5f, 0.8f, 1f, 1f), vehiclesPanel));
+		entries.add(tile("Gadgets", "Equip before each run", ardash.lato.ui.MorePanel.GADGETS, new Color(1f, 0.6f, 0.3f, 1f), gadgetsPanel));
 		entries.add(tile("Trick Book", "All tricks and points", ardash.lato.ui.MorePanel.COLLECTION, new Color(0.7f, 0.5f, 1f, 1f), trickBookPanel));
 		final ardash.lato.ui.MorePanel.Hero hero = new ardash.lato.ui.MorePanel.Hero() {
 			public com.badlogic.gdx.graphics.g2d.TextureRegion pose() {
@@ -1902,6 +1934,7 @@ public class GameScreen implements Screen {
 			stage3d.getCamera().position.add(0f, nudgeY, 0f);
 		}
 
+		updateCinematic(delta); // X4: cinematic intro fly-in (no-op after first 2.5 s)
 		postProcessor.capture();
     	backStage.draw();
     	mountainStage3d.draw();

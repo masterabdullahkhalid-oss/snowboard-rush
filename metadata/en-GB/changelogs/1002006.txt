@@ -1,0 +1,7 @@
+- Glider power-up: catch air and soar over obstacles
+- New terrain: avalanche chutes, snow tunnels, trampolines and a moving grind rail
+- Perfect Slope bonus: hold a good line for 3 seconds for extra points
+- Dedicated icons for every More menu entry
+- Cinematic camera fly-in at the start of each run
+- Cloud save via Google Play (progress syncs across devices)
+- Rider animations now respond to grabs, grinds and the victory pose

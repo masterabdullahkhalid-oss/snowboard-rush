@@ -26,10 +26,11 @@ public final class PowerArt {
 	public static final float WORLD_SIZE = 1.25f;
 	private static final int SIZE = 192;
 	private static final String[] NAME = { "COIN FRENZY", "SHIELD", "MAGNET", "DOUBLE COINS", "INVINCIBLE",
-			"GOLDEN BOARD", "TURBO", "SUPER JUMP" };
+			"GOLDEN BOARD", "TURBO", "SUPER JUMP", "GLIDER" }; // C6
 	private static final Color[] TINT = { new Color(0.33f, 0.88f, 1f, 1f), new Color(0.43f, 0.91f, 0.66f, 1f),
 			new Color(1f, 0.43f, 0.43f, 1f), new Color(1f, 0.70f, 0.28f, 1f), new Color(0.77f, 0.55f, 1f, 1f),
-			new Color(1f, 0.84f, 0.31f, 1f), new Color(0.66f, 1f, 0.35f, 1f), new Color(0.44f, 0.69f, 1f, 1f) };
+			new Color(1f, 0.84f, 0.31f, 1f), new Color(0.66f, 1f, 0.35f, 1f), new Color(0.44f, 0.69f, 1f, 1f),
+			new Color(0.55f, 0.85f, 1f, 1f) }; // C6 glider: sky blue
 
 	private static final Texture[] textures = new Texture[PowerUps.COUNT];
 	private static final TextureRegion[] regions = new TextureRegion[PowerUps.COUNT];
@@ -161,6 +162,11 @@ public final class PowerArt {
 		}
 		case PowerUps.SUPER_JUMP:
 			return polygon(ARROW, x, y);
+		case PowerUps.GLIDER: { // C6: simple wing silhouette — two arcs meeting at a tip
+			final float wing = Math.min(segment(x, y, -0.45f, 0.05f, 0f, -0.30f),
+					segment(x, y, 0f, -0.30f, 0.45f, 0.05f));
+			return 0.07f - Math.min(wing, Math.abs(y - 0.12f) - 0.08f);
+		}
 		default: { // "x2"
 			float d = Math.min(segment(x, y, -0.50f, -0.28f, -0.18f, 0.06f), segment(x, y, -0.50f, 0.06f, -0.18f, -0.28f));
 			final float[] two = { 0.04f, 0.20f, 0.14f, 0.34f, 0.33f, 0.34f, 0.43f, 0.21f, 0.39f, 0.05f, 0.05f, -0.30f,

@@ -25,12 +25,17 @@ import ardash.lato.screens.SplashScreen;
 
 public class LatoGame extends Game {
 	public GameManager gm;
+	/** P5: cloud save bridge; replaced by the Android launcher before create() runs. */
+	public ardash.lato.meta.CloudSave cloudSave = ardash.lato.meta.CloudSave.NONE;
 
     @Override
     public void create () {
     	// bring the save up to date and repair it before anything reads it
-    	for (String note : ardash.lato.meta.SaveSchema.open(new ardash.lato.utils.PrefsStore()))
+    	final ardash.lato.utils.PrefsStore store = new ardash.lato.utils.PrefsStore();
+    	for (String note : ardash.lato.meta.SaveSchema.open(store))
     		com.badlogic.gdx.Gdx.app.log("save", note);
+    	// P5: merge cloud save on start (best-effort; local wins on conflict by merge rules)
+    	cloudSave.fetch(json -> ardash.lato.meta.SaveSchema.mergeFromJson(store, json));
     	PoolsManager.init();
     	gm = new GameManager(this);
     	ardash.lato.utils.Analytics.sessionStart(); // P10

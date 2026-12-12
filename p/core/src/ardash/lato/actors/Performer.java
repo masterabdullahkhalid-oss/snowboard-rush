@@ -220,6 +220,7 @@ public class Performer extends Group3D implements Disposable, AmbientColorChange
 
 	private float swayClock;
 	private int swayShown = -1;
+	private final PerfectSlopeDetector perfectSlope = new PerfectSlopeDetector();
 
 	/** Knees and arms give a little as the board runs; also animates grind balance and mid-air tricks. */
 	private void sway(float delta) {
@@ -251,6 +252,13 @@ public class Performer extends Group3D implements Disposable, AmbientColorChange
 			if (glow != null)
 				glow.set(picture);
 		}
+	}
+
+	/** Current slope angle in degrees (0 = flat, positive = downhill). Used by C10 PerfectSlopeDetector. */
+	private float angleOnGround() {
+		final com.badlogic.gdx.math.Vector2 v = getBody().getLinearVelocity();
+		final float a = 360f - v.angle();
+		return (a > 270f) ? 360f - a : (a < 90f ? a : 0f);
 	}
 
 	private static int poseToArtIndex(Pose p) {
@@ -471,6 +479,14 @@ public class Performer extends Group3D implements Disposable, AmbientColorChange
 				setSpeed(speed-(15.1f*delta));
 			}
 
+		}
+
+		// C10: perfect-slope bonus (ground only, not crashed)
+		if (!state.isInAir() && !state.isCrashed() && state.isStarted()) {
+			final float slopeAngle = angleOnGround();
+			perfectSlope.update(delta, getSpeedPercentage(), slopeAngle, getGameScreen().gm);
+		} else if (state.isInAir()) {
+			perfectSlope.reset();
 		}
 
 		// move sprite to world body
@@ -708,11 +724,12 @@ public class Performer extends Group3D implements Disposable, AmbientColorChange
 	 * @param down touch up or touch down
 	 */
 	public void userInput(boolean touchDown) {
-		if (!state.isStarted()) 
+		if (!state.isStarted())
 		{
 			startedAtX  = getX();
 			setState(PlayerState.SLIDING);
 			setPose(Pose.RIDE);
+			perfectSlope.reset();
 			return; // don't jump or rotate if game not started yet
 //			setSpeed(MIN_SPEED);
 //			getGameManager().setStarted(true);
@@ -744,6 +761,18 @@ public class Performer extends Group3D implements Disposable, AmbientColorChange
 	 * into the air without any extra velocity (he only falls down because of gravity).
 	 * @param jumpforce the jump height in meters (0 for a plain fall)
 	 */
+	/**
+	 * C6: Glider activation — lifts the rider into a sustained soar for the duration of the
+	 * GLIDER power-up. Full glide physics (reduced gravity, horizontal drift) are a later pass;
+	 * this stub just pops the rider into the air and sets INAIR so they soar over obstacles.
+	 */
+	public void startGlide() {
+		if (!state.isStarted() || state.isCrashed()) return;
+		getBody().setLinearVelocity(getBody().getLinearVelocity().x, 5.5f); // gentle pop upward
+		setState(PlayerState.INAIR);
+		setPose(Pose.JUMP); // future pass: dedicated GLIDE pose
+	}
+
 	public void jump(float jumpforce) {
 		if (state.isInAir())
 			return;

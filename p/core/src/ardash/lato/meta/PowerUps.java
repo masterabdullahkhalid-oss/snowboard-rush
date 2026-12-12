@@ -14,8 +14,8 @@ package ardash.lato.meta;
 public final class PowerUps {
 
 	public static final int FRENZY = 0, SHIELD = 1, MAGNET = 2, DOUBLE = 3, INVINCIBLE = 4, GOLDEN = 5, TURBO = 6,
-			SUPER_JUMP = 7;
-	public static final int COUNT = 8;
+			SUPER_JUMP = 7, GLIDER = 8; // C6: glider — brief soar, ignores terrain below
+	public static final int COUNT = 9;
 	/** Turbo rides this much faster; it winds up and down over one second. Checked in phys-test. */
 	public static final float TURBO_BOOST = 1.2f;
 	/** Super jump goes this much higher. Checked in phys-test. */
@@ -38,6 +38,8 @@ public final class PowerUps {
 		case INVINCIBLE:
 		case TURBO:
 			return 5f;
+		case GLIDER:
+			return 6f;
 		default:
 			return 0f;
 		}
@@ -147,7 +149,7 @@ public final class PowerUps {
 	 */
 	public static final class Spawner {
 		public static final float CHANCE = 0.06f, GAP = 25f, REPEAT = 60f, FIRST = 8f;
-		private static final float[] WEIGHT = { 0.18f, 0.18f, 0.15f, 0.13f, 0.10f, 0.08f, 0.09f, 0.09f };
+		private static final float[] WEIGHT = { 0.17f, 0.17f, 0.14f, 0.12f, 0.09f, 0.08f, 0.09f, 0.08f, 0.06f }; // C6 GLIDER rare
 
 		private final float[] seen = new float[COUNT];
 		private float time, next = FIRST;

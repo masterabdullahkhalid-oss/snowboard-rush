@@ -219,6 +219,12 @@ public class TerrainManager {
 				s = new FrozenLake();
 			if (tier >= 1 && MathUtils.randomBoolean(0.07f))
 				s = new SkiJumpRamp();
+			if (tier >= 1 && MathUtils.randomBoolean(0.06f))
+				s = new AvalancheSection(); // T4
+			if (tier >= 2 && MathUtils.randomBoolean(0.05f))
+				s = new TunnelSection(); // T5
+			if (tier >= 2 && MathUtils.randomBoolean(0.04f))
+				s = new MovingRailSection(); // C11+C13 combo
 			final Vector2 offset = this.getLastSection().last();
 			
 			// the type and size of the new sections is now final

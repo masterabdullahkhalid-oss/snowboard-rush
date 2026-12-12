@@ -75,7 +75,9 @@ public class AndroidLauncher extends AndroidApplication {
 		});
 
 		FrameLayout layout = new FrameLayout(this);
-		layout.addView(initializeForView(new LatoGame(), config), new FrameLayout.LayoutParams(
+		final LatoGame game = new LatoGame();
+		game.cloudSave = new GpgsCloudSave(this); // P5: GPGS cloud save
+		layout.addView(initializeForView(game, config), new FrameLayout.LayoutParams(
 				ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
 		// Banner ad only added to the screen when ads are enabled (no test ads for users).
