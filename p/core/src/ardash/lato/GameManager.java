@@ -666,8 +666,12 @@ public class GameManager implements SODChangeListener {
 			getGameScreen().showTrickPopup("All modes mastered — Grand Master!  +" + RunGoal.GRAND_STARS + " stars");
 		}
 		journeyPaid = journey.report(distance, runTrickCount, events.survived());
-		if (missionReward > 0 && ardash.lato.utils.Missions.allDone())
+		if (missionReward > 0 && ardash.lato.utils.Missions.allDone()) {
 			wallet.earnStars(1); // the day's three missions, once
+			// U6: inaam lamha — big golden banner for completing all daily missions
+			try { getGameScreen().showBigReward("MISSIONS COMPLETE!", "+" + missionReward + " coins  +1 star"); }
+			catch (Throwable ignored) {}
+		}
 		lastRunMissionReward = missionReward;
 		lastRunBankCoins = effectiveCoins + missionReward; // N6: total coins banked this run
 		if (firstRunToday && coins > 0)

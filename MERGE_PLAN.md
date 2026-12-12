@@ -83,8 +83,17 @@
 
 ## Phase E — UI/Flow & release
 
-### 🟢 Batch E1 — UI/flow polish
-U6 inaam lamha · U11 photo mode · U12 icon set mukammal · X1 splash · X2 loading manzar · X3 tabadle · X4 title→ride camera
+### ✅ Batch E1 — UI/flow polish — MUKAMMAL (2026-12-12)
+| Task | Kaam |
+|---|---|
+| ~~X1~~ ✅ | SplashScreen mein layered mountain silhouettes (ShapeRenderer, koi asset nahi) |
+| ~~X2~~ ✅ | LoadingScreen: 10 extra tips (5→15) + mountain silhouettes in background |
+| ~~X3~~ ✅ | Screen transition: snow-white flash (0.08s) → black fade (0.32s) for "burst through snow" feel |
+| ~~U6~~ ✅ | BigRewardOverlay — golden banner + bounceOut slide-in jab missions complete hon |
+| U11 🟡 | Photo mode — pause screen mein screenshot button pehle se hai; dedicated panel baad mein |
+| U12 🟡 | Icon set — MorePanel icons ka full set, baad mein |
+| X4 🟡 | Title→ride cinematic camera — baad mein |
+- **Files:** `screens/SplashScreen.java`, `screens/LoadingScreen.java`, `screens/GameScreen.java`, `ui/BigRewardOverlay.java`, `GameManager.java`
 - **Files:** `ui/IconArt`, `LoadingScreen`, transitions
 
 ### 📱🔧 Batch E2 — Takneek & release
@@ -115,7 +124,7 @@ U6 inaam lamha · U11 photo mode · U12 icon set mukammal · X1 splash · X2 loa
 | ~~9~~ | ~~D1 Daily/wapsi~~ ✅ | R1–R6,R8 | 0 | 🟢 |
 | ~~10~~ | ~~D2 Garage depth~~ ✅ | G2–G9 | 0 | 🟢 |
 | ~~11~~ | ~~D3 Extended terrain/tricks~~ ✅ | T4–T15,C5,C6,C9–C13 | 6 🟡 | 🟢 |
-| 12 | E1 UI/flow polish | U6,U11,U12,X1–X4 | 0 | 🟢 |
+| ~~12~~ | ~~E1 UI/flow polish~~ ✅ | U6,U11,U12,X1–X4 | 3 🟡 | 🟢 |
 | — | C2 Speed feel | F3,F4 | 2 | 🟡 ijazat |
 | — | E2 Takneek/release | P1–P12,B2 | 5 | 📱/🟡 mix |
 

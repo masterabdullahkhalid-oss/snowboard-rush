@@ -31,6 +31,16 @@ public class LoadingScreen implements Screen {
         "Tip: Grab coins along the way.",
         "Tip: Watch out for canyons!",
         "Tip: A smooth landing beats a big jump.",
+        "Tip: Grabs score more than plain spins.",
+        "Tip: Land on the downslope for a perfect landing bonus.",
+        "Tip: Keep your combo alive — don't crash!",
+        "Tip: Daily missions double your coin haul.",
+        "Tip: Check the Garage to upgrade your board.",
+        "Tip: Spin more than 360 for a bigger trick score.",
+        "Tip: Near-misses on stones reward bold riders.",
+        "Tip: Slide a grind rail right after a jump to stack combos.",
+        "Tip: Faster speed = bigger score multiplier.",
+        "Tip: Log in every day to build your streak reward.",
     };
     private int tipIdx = 0;
     private float tipTimer = 0f;
@@ -127,6 +137,17 @@ public class LoadingScreen implements Screen {
         Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
         sr.setProjectionMatrix(stage.getCamera().combined);
         sr.begin(ShapeType.Filled);
+
+        // --- mountain silhouettes (X2) ---
+        final float mAlpha = 0.5f + displayP * 0.5f;
+        sr.setColor(0.08f + displayP * 0.06f, 0.12f + displayP * 0.05f, 0.18f + displayP * 0.04f, mAlpha);
+        sr.triangle(-w*0.05f, h*0.28f, w*0.20f, h*0.65f, w*0.45f, h*0.28f);
+        sr.triangle(w*0.30f, h*0.28f, w*0.55f, h*0.74f, w*0.82f, h*0.28f);
+        sr.triangle(w*0.65f, h*0.28f, w*0.88f, h*0.60f, w*1.10f, h*0.28f);
+        sr.rect(0f, 0f, w, h * 0.28f);
+        sr.setColor(1f, 1f, 1f, 0.14f * mAlpha);
+        sr.triangle(w*0.165f, h*0.615f, w*0.20f, h*0.65f, w*0.235f, h*0.615f);
+        sr.triangle(w*0.510f, h*0.700f, w*0.55f, h*0.74f, w*0.590f, h*0.700f);
 
         // --- drifting snow behind everything ---
         sr.setColor(1f, 1f, 1f, 0.55f);

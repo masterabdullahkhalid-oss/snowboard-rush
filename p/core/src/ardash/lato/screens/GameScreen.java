@@ -1407,6 +1407,14 @@ public class GameScreen implements Screen {
 			toast.message(text);
 	}
 
+	/** U6: inaam lamha — a big golden banner for mission completions and major rewards. */
+	public void showBigReward(String headline, String sub) {
+		if (guiStage == null) return;
+		final ardash.lato.ui.BigRewardOverlay overlay = new ardash.lato.ui.BigRewardOverlay(headline, sub);
+		overlay.setTouchable(com.badlogic.gdx.scenes.scene2d.Touchable.disabled);
+		guiStage.addActor(overlay);
+	}
+
 	/** A landed trick with its points and the combo multiplier. Called by {@link GameManager#addTrickScore}. */
 	public void showTrick(String name, int points, int multiplier) {
 		if (riderAura != null)
@@ -1433,7 +1441,12 @@ public class GameScreen implements Screen {
 		gm.onRunRestartMaybeAd(); // sparing between-runs interstitial (no-op unless ads enabled & not removed)
 		fadeOverlay.clearActions();
 		fadeOverlay.toFront();
-		fadeOverlay.addAction(Actions.sequence(Actions.fadeIn(0.4f), Actions.run(new Runnable() {
+		// X3: snow-white flash before fading to black gives a "burst through the snow" feel
+		fadeOverlay.setColor(1f, 1f, 1f, 0f);
+		fadeOverlay.addAction(Actions.sequence(
+				Actions.color(new Color(1f, 1f, 1f, 1f), 0.08f),
+				Actions.color(new Color(0f, 0f, 0f, 1f), 0.32f),
+				Actions.run(new Runnable() {
 			public void run() {
 				// defer the actual screen swap to the top of the next render(): doing it here (inside
 				// guiStage.act, mid-frame) would swap the screen before stage3d.act() runs, and the still-acting

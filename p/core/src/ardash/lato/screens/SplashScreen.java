@@ -74,6 +74,32 @@ public class SplashScreen implements Screen {
         }
     }
 
+    /** Draw layered mountain silhouettes using triangles (no assets needed). */
+    private void drawMountains(ShapeRenderer sr, float w, float h, float alpha) {
+        // back layer — large pale peaks
+        sr.setColor(0.12f, 0.16f, 0.22f, 0.70f * alpha);
+        triangle(sr, w * 0.0f, h * 0.3f,  w * 0.22f, h * 0.72f, w * 0.44f, h * 0.3f);
+        triangle(sr, w * 0.28f, h * 0.3f, w * 0.55f, h * 0.80f, w * 0.82f, h * 0.3f);
+        triangle(sr, w * 0.60f, h * 0.3f, w * 0.82f, h * 0.68f, w * 1.05f, h * 0.3f);
+        // fill below mountains to horizon
+        sr.rect(0f, 0f, w, h * 0.3f);
+        // mid layer — slightly brighter
+        sr.setColor(0.17f, 0.21f, 0.28f, 0.80f * alpha);
+        triangle(sr, -w*0.1f, h*0.25f, w*0.18f, h*0.60f, w*0.46f, h*0.25f);
+        triangle(sr, w*0.35f, h*0.25f, w*0.62f, h*0.70f, w*0.90f, h*0.25f);
+        triangle(sr, w*0.72f, h*0.25f, w*0.95f, h*0.58f, w*1.18f, h*0.25f);
+        sr.rect(0f, 0f, w, h * 0.25f);
+        // snow caps — white tips
+        sr.setColor(1f, 1f, 1f, 0.18f * alpha);
+        triangle(sr, w*0.17f, h*0.665f, w*0.22f, h*0.72f, w*0.27f, h*0.665f);
+        triangle(sr, w*0.50f, h*0.755f, w*0.55f, h*0.80f, w*0.60f, h*0.755f);
+        triangle(sr, w*0.57f, h*0.645f, w*0.62f, h*0.70f, w*0.67f, h*0.645f);
+    }
+
+    private static void triangle(ShapeRenderer sr, float x1, float y1, float x2, float y2, float x3, float y3) {
+        sr.triangle(x1, y1, x2, y2, x3, y3);
+    }
+
     @Override
     public void show() {
     }
@@ -92,6 +118,10 @@ public class SplashScreen implements Screen {
         Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
         sr.setProjectionMatrix(stage.getCamera().combined);
         sr.begin(ShapeType.Filled);
+
+        // --- mountain silhouettes (X1) ---
+        drawMountains(sr, w, h, Math.min(1f, time / IN_END));
+
         sr.setColor(1f, 1f, 1f, 0.5f);
         for (int i = 0; i < SNOW; i++) {
             snowY[i] -= snowV[i] * delta;
