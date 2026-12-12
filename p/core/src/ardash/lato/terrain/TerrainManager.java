@@ -36,6 +36,7 @@ import ardash.lato.meta.Treasures;
 import ardash.lato.actors3.Treasure;
 import ardash.lato.actors3.Coin;
 import ardash.lato.actors3.PowerUp;
+import ardash.lato.actors3.FallenTree;
 import ardash.lato.actors3.Stone;
 import ardash.lato.actors3.TerrainItem;
 import ardash.lato.terrain.TerrainSeg.TSType;
@@ -190,21 +191,32 @@ public class TerrainManager {
 		}
 		else
 		{
-			// dynamic difficulty: ramp up hazard frequency with distance travelled so the run
-			// starts gentle and gets harder. d: 0 near the start, 1 after ~2.5 km (then capped).
 			final float dist = this.getLastSection().last().x;
+			// T2: 4 difficulty tiers by distance (metres)
+			// Tier 0: 0–1000 m  (easy   — gentle slopes, few hazards)
+			// Tier 1: 1000–3000 m (medium — canyons appear, more stones)
+			// Tier 2: 3000–6000 m (hard   — abysses common, steep downhills)
+			// Tier 3: 6000+ m    (expert — constant pressure, max hazard rates)
+			final int tier = dist < 1000f ? 0 : dist < 3000f ? 1 : dist < 6000f ? 2 : 3;
 			final float d = MathUtils.clamp(dist / 2500f, 0f, 1f);
 			s = new Downer();
-			if (MathUtils.randomBoolean(0.10f + 0.08f * d))
+			// T1 — new section types mixed into the pool
+			if (tier == 0 && MathUtils.randomBoolean(0.15f))
+				s = new Roller();
+			if (MathUtils.randomBoolean(tier >= 1 ? 0.08f : 0.05f))
 				s = new SteepDowner();
-			if (MathUtils.randomBoolean(0.1f))
+			if (MathUtils.randomBoolean(0.12f))
 				s = new Hill();
-			if (MathUtils.randomBoolean(0.10f + 0.06f * d))
+			if (MathUtils.randomBoolean(tier == 0 ? 0.03f : 0.10f + 0.06f * d))
 				s = new Canyon();
-			if (MathUtils.randomBoolean(0.20f + 0.08f * d))
+			if (MathUtils.randomBoolean(tier == 0 ? 0.04f : 0.18f + 0.08f * d))
 				s = new Abyss();
 			if (MathUtils.randomBoolean(0.1f))
 				s = new Village();
+			if (MathUtils.randomBoolean(tier >= 1 ? 0.10f : 0.05f))
+				s = new Steps();
+			if (tier <= 1 && MathUtils.randomBoolean(0.08f))
+				s = new FrozenLake();
 			final Vector2 offset = this.getLastSection().last();
 			
 			// the type and size of the new sections is now final
@@ -282,6 +294,37 @@ public class TerrainManager {
 			// delete is fromt the distributors rangemap
 			for (Integer integer : itemsToDelete) {
 				plannedStonesInRange.remove(integer);
+			}
+		}
+
+		// T3: occasionally place a fallen tree (wider, lethal — mid/hard tiers only)
+		{
+			final float tmDist = s.firstX() + offsetX;
+			final int tmTier = tmDist < 1000f ? 0 : tmDist < 3000f ? 1 : tmDist < 6000f ? 2 : 3;
+			if (tmTier >= 1 && !(s instanceof Abyss) && !(s instanceof Canyon)
+					&& MathUtils.randomBoolean(0.08f + 0.04f * tmTier)) {
+				final float ftX = s.firstX() + MathUtils.random(5f, Math.max(6f, s.lastX() - s.firstX() - 5f));
+				final FallenTree ft = Pools.get(FallenTree.class).obtain();
+				ft.setPosition(ftX, -0.3f);
+				ft.moveBy(0, s.heightAt(ft.getX()));
+				s.surroundingItems.add(ft);
+			}
+		}
+
+		// T6: scatter a few breakable snow decors on easy/medium sections
+		{
+			final float bmDist = s.firstX() + offsetX;
+			final int bmTier = bmDist < 1000f ? 0 : bmDist < 3000f ? 1 : bmDist < 6000f ? 2 : 3;
+			if (bmTier <= 1 && !(s instanceof Abyss) && !(s instanceof Canyon)
+					&& MathUtils.randomBoolean(0.25f)) {
+				final int count = MathUtils.random(1, 2);
+				for (int bi = 0; bi < count; bi++) {
+					final float bdX = s.firstX() + MathUtils.random(8f, Math.max(9f, s.lastX() - s.firstX() - 5f));
+					final ardash.lato.actors3.BreakableDecor bd = Pools.get(ardash.lato.actors3.BreakableDecor.class).obtain();
+					bd.setPosition(bdX, 0f);
+					bd.moveBy(0, s.heightAt(bd.getX()));
+					s.surroundingItems.add(bd);
+				}
 			}
 		}
 

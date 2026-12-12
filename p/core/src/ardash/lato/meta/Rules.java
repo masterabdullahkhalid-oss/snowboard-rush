@@ -152,7 +152,7 @@ public final class Rules {
 	}
 
 	// --- coins, combo, grade -------------------------------------------------------
-	public static final int COMBO_CAP = 9;
+	public static final int COMBO_CAP = 30; // M2: extended to x30 for high-skill runs
 
 	/** Combo chain length after one more scored trick. */
 	public static int nextCombo(int comboCount) {

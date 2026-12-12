@@ -84,6 +84,13 @@ public class GameManager implements SODChangeListener {
 	private float comboTimer;    // counts down; when it hits 0 the chain is broken
 	/** C4: consecutive near-misses this run; resets on landing/crash. */
 	private int nearMissChain;
+	// --- N7: Power meter (60 coins → 1 charge; charge fires FRENZY) ---
+	private static final int POWER_COINS_PER_CHARGE = 60;
+	private int powerCoinBank; // coins accumulated toward next charge (resets each charge)
+	private int powerCharges;  // full charges ready to fire (capped at 3)
+	private static final int POWER_MAX_CHARGES = 3;
+	// --- N6: last-run bank display ---
+	private int lastRunBankCoins; // coins banked at end of last run (shown on game-over screen)
 	// --- live speed telemetry (this run) — fed from the real body speed each frame (never faked) ---
 	private final Rules.SpeedStats speedStats = new Rules.SpeedStats();
 
@@ -105,6 +112,8 @@ public class GameManager implements SODChangeListener {
 		comboCount = 0;
 		comboTimer = 0f;
 		nearMissChain = 0;
+		powerCoinBank = 0;
+		powerCharges = 0;
 		speedStats.reset();
 		powers.clear();
 		gemsAtStart = wallet.gems();
@@ -157,6 +166,11 @@ public class GameManager implements SODChangeListener {
 	 */
 	public void addTrickScore(int base, String label) {
 		comboCount = Rules.nextCombo(comboCount);
+		// M11: at high speed (>75% of max) every trick earns an extra combo step
+		try {
+			final float sp = getGameScreen().performer.getSpeedPercentage();
+			if (sp > 0.75f) comboCount = Rules.nextCombo(comboCount);
+		} catch (RuntimeException ignored) {}
 		comboTimer = COMBO_WINDOW;
 		// mastering a chain lights a coin frenzy (magnet + double coins) for a short window
 		if (comboCount >= FRENZY_COMBO_TRIGGER && !isFrenzyActive())
@@ -214,6 +228,22 @@ public class GameManager implements SODChangeListener {
 	/** The power-ups that are on right now. */
 	public PowerUps getPowers() {
 		return powers;
+	}
+
+	// --- N7: Power meter getters / fire ---
+	/** 0..POWER_COINS_PER_CHARGE coins accumulated toward the next charge. */
+	public int getPowerCoinBank() { return powerCoinBank; }
+	/** 0..POWER_MAX_CHARGES full charges stored. */
+	public int getPowerCharges() { return powerCharges; }
+	public int getPowerMaxCharges() { return POWER_MAX_CHARGES; }
+	public int getPowerCoinsPerCharge() { return POWER_COINS_PER_CHARGE; }
+	/** Spend one charge to trigger a FRENZY window (called by tap-to-boost input). */
+	public void firePowerCharge() {
+		if (powerCharges <= 0) return;
+		powerCharges--;
+		startFrenzy();
+		try { getGameScreen().showTrickPopup("BOOST!"); }
+		catch (RuntimeException ignored) {}
 	}
 
 	/** The rider picked up a power-up orb of this kind ({@link PowerUps}). */
@@ -311,6 +341,14 @@ public class GameManager implements SODChangeListener {
 			SoundPlayer.playSound(COIN_DROP_SOUND, 0.8f, Math.min(2f, pitch * (kind == Rules.COIN_AURORA ? 1.5f : 1.25f)), 0f);
 		ardash.lato.utils.Haptics.pulse(ardash.lato.utils.Haptics.COIN);
 		coinsPickedUpThisRound += getCoinValue() * Rules.coinWorth(kind);
+		// N7: each coin fills the power meter; every POWER_COINS_PER_CHARGE coins = 1 charge
+		powerCoinBank++;
+		if (powerCoinBank >= POWER_COINS_PER_CHARGE && powerCharges < POWER_MAX_CHARGES) {
+			powerCoinBank -= POWER_COINS_PER_CHARGE;
+			powerCharges++;
+			try { getGameScreen().showTrickPopup("POWER CHARGE! " + powerCharges + "/" + POWER_MAX_CHARGES); }
+			catch (RuntimeException ignored) {}
+		}
 	}
 
 	/** Per-coin value right now: ×2 during a frenzy, ×2 if the persistent coin-doubler is owned (they stack → ×4). */
@@ -592,6 +630,7 @@ public class GameManager implements SODChangeListener {
 		if (missionReward > 0 && ardash.lato.utils.Missions.allDone())
 			wallet.earnStars(1); // the day's three missions, once
 		lastRunMissionReward = missionReward;
+		lastRunBankCoins = coins + missionReward; // N6: total coins banked this run
 		// analytics: record the finished run for later balancing (no-op on platforms without a tracker)
 		ardash.lato.utils.Analytics.runEnd(distance, coins, runScore, getRunGrade(distance), lastRunWasBest);
 		// online leaderboard: submit the (updated) best distance (no-op until Play Games is wired + signed in)
@@ -602,6 +641,9 @@ public class GameManager implements SODChangeListener {
 	public boolean wasLastRunBest() {
 		return lastRunWasBest;
 	}
+
+	/** N6: total coins banked at the end of the last run (run coins + mission reward). */
+	public int getLastRunBankCoins() { return lastRunBankCoins; }
 
 	// ---- rewarded-ad grants (opt-in; see utils/Ads). Pure bank arithmetic, no gameplay/physics. ----
 
