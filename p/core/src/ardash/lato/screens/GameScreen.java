@@ -428,8 +428,9 @@ public class GameScreen implements Screen {
 			}
 			
 			// the valid zoom interval for the camera to be used to interpolate zooming with current speed
+			// F4: cap the zoom-out so the rider stays large on screen at high speed (was 40, now 28)
 			protected static final float MIN_ZOOM = 0f;
-			protected static final float MAX_ZOOM = 40f;
+			protected static final float MAX_ZOOM = 28f;
 			Float initZ = null;
 			@Override
 			public void onSpeedChanged(float newSpeed, float percentage) {
@@ -742,6 +743,7 @@ public class GameScreen implements Screen {
 				// A5: wind swells with speed — quiet at min speed, full at max
 				final float spd = performer.getCamSpeedPercentage();
 				setWindVolume(paused ? WIND_VOL_DUCKED : WIND_VOL * (0.45f + 1.1f * spd));
+				world.setSpeed(spd); // F3: speed lines
 				fx.shadowUnderRider(world);
 				if (here != land[0]) {
 					land[0] = here;

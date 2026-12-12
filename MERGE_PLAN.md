@@ -6,12 +6,12 @@
 
 ## Phase C — Feel, animation, audio (polish, physics untouched)
 
-### 🟡 Batch C2 — Speed feel (ijazat chahiye — camera)
+### ✅ Batch C2 — Speed feel — MUKAMMAL (2026-12-12)
 | Task | Kaam |
 |---|---|
-| F3 **M** 🟡 | Speed lines + halka zoom |
-| F4 **M** 🟡 | Zoom-out ki had (sawar bara) |
-- **Note:** 🟡 camera ko chhuta hai — AGENTS.md mein camera changes hassas hain. **Aap ki haan par.**
+| ~~F3~~ ✅ | Speed lines — 14 shimmering diagonal streaks L+R edges, intensity scales 42%→100% speed; WorldOverlay.setSpeed() |
+| ~~F4~~ ✅ | Zoom-out cap: MAX_ZOOM 40→28 — rider stays bigger at top speed; LAND array fixed for 6 biomes |
+- **Files:** `ui/WorldOverlay.java`, `screens/GameScreen.java`
 
 ### 🟢 Batch C3 — Rider animation
 | Task | Kaam |
@@ -125,7 +125,7 @@
 | ~~10~~ | ~~D2 Garage depth~~ ✅ | G2–G9 | 0 | 🟢 |
 | ~~11~~ | ~~D3 Extended terrain/tricks~~ ✅ | T4–T15,C5,C6,C9–C13 | 6 🟡 | 🟢 |
 | ~~12~~ | ~~E1 UI/flow polish~~ ✅ | U6,U11,U12,X1–X4 | 3 🟡 | 🟢 |
-| — | C2 Speed feel | F3,F4 | 2 | 🟡 ijazat |
+| ~~—~~ | ~~C2 Speed feel~~ ✅ | F3,F4 | 0 | 🟡→✅ |
 | — | E2 Takneek/release | P1–P12,B2 | 5 | 📱/🟡 mix |
 
 **Mashwara:** C4 → D1 → D2 → E1 tarteeb mein karo. C2 aap ki haan par.

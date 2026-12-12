@@ -13,8 +13,10 @@ import ardash.lato.meta.World;
 /** The sky's own traffic and a faint colour for each land, laid over the ride and under the display. */
 public class WorldOverlay extends Actor {
 
+	// T8: added TUNDRA (pale violet) and GLACIER (deep blue) tints
 	private static final Color[] LAND = { new Color(1f, 1f, 1f, 0f), new Color(0.12f, 0.55f, 0.30f, 0.17f),
-			new Color(1f, 0.62f, 0.25f, 0.15f), new Color(0.20f, 0.55f, 1f, 0.22f) };
+			new Color(1f, 0.62f, 0.25f, 0.15f), new Color(0.20f, 0.55f, 1f, 0.22f),
+			new Color(0.70f, 0.75f, 1.00f, 0.14f), new Color(0.30f, 0.65f, 1.00f, 0.26f) };
 
 	private final StrokePen pen = StrokePen.get();
 	private final Color c = new Color(), tintNow = new Color(1f, 1f, 1f, 0f), clear = new Color(), d = new Color();
@@ -28,6 +30,8 @@ public class WorldOverlay extends Actor {
 	private float shadowX, shadowY, shadowW, shadowA;
 	private int event = Events.NONE;
 	private float strength, progress;
+	// F3: speed lines
+	private float speedPct = 0f;
 
 	/** The rider's shadow on the snow, in screen pixels; alpha 0 for none. */
 	public void shadow(float x, float y, float width, float a) {
@@ -46,6 +50,11 @@ public class WorldOverlay extends Actor {
 
 	public void land(int now) {
 		biome = now;
+	}
+
+	/** F3: current smoothed speed percentage 0..1; drives speed-line intensity. */
+	public void setSpeed(float pct) {
+		speedPct = pct;
 	}
 
 	@Override
@@ -75,6 +84,10 @@ public class WorldOverlay extends Actor {
 		if (Settings.particlesEnabled() && !Settings.isReduceMotion()) {
 			balloon(batch, w, h, u);
 			plane(batch, w, h, u);
+		}
+		// F3: speed lines — radial streaks from screen edges at high speed
+		if (!Settings.isReduceMotion() && speedPct > 0.42f) {
+			speedLines(batch, w, h, u);
 		}
 		batch.setPackedColor(old);
 	}
@@ -150,6 +163,32 @@ public class WorldOverlay extends Actor {
 
 	private void veil(Batch batch, float w, float h, float r, float g, float b, float top, float bottom) {
 		pen.panel(batch, 0f, 0f, w, h, 0f, c.set(r, g, b, top), clear.set(r, g, b, bottom));
+	}
+
+	/**
+	 * F3: speed lines — 16 short diagonal streaks that originate from the left and right
+	 * screen edges and angle inward, suggesting fast horizontal motion. Intensity scales
+	 * from 0 at 42% speed to full at 100%.
+	 */
+	private void speedLines(Batch batch, float w, float h, float u) {
+		final float intensity = MathUtils.clamp((speedPct - 0.42f) / 0.58f, 0f, 1f);
+		final int count = 14;
+		for (int i = 0; i < count; i++) {
+			final float ph = hash(i + 77);
+			// animate with clock so lines shimmer: each line flickers independently
+			final float vis = 0.4f + 0.6f * Math.abs(MathUtils.sin(clock * (1.8f + ph) + ph * 6f));
+			final float alpha = intensity * vis * 0.28f;
+			if (alpha < 0.01f) continue;
+			final float y0 = h * (0.15f + 0.70f * ph);              // start height: spread across the screen
+			final float len = (18f + 28f * hash(i + 83)) * u;       // streak length in world units
+			final float slant = (3f + 5f * hash(i + 91)) * u;       // downward slant
+			// left-side streaks (streak goes right → inward)
+			pen.line(batch, 0f, y0, len, y0 - slant, 0.28f * u,
+					c.set(1f, 1f, 1f, alpha));
+			// right-side streaks (mirror)
+			pen.line(batch, w, y0, w - len, y0 - slant, 0.28f * u,
+					c.set(1f, 1f, 1f, alpha * 0.7f));
+		}
 	}
 
 	/** A hot air balloon drifting by every so often. */
