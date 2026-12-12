@@ -6,8 +6,8 @@ package ardash.lato.meta;
  */
 public final class World {
 
-	public static final int PEAKS = 0, FOREST = 1, VILLAGE = 2, ICE = 3;
-	public static final String[] NAME = { "Snow Peaks", "Alpine Forest", "Mountain Village", "Frozen Canyon" };
+	public static final int PEAKS = 0, FOREST = 1, VILLAGE = 2, ICE = 3, TUNDRA = 4, GLACIER = 5;
+	public static final String[] NAME = { "Snow Peaks", "Alpine Forest", "Mountain Village", "Frozen Canyon", "Arctic Tundra", "Crystal Glacier" };
 	public static final int SPAN = 1000;
 
 	public static final int NONE = -1, DEER = 0, HARE = 1, FOX = 2, GOAT = 3, SNOWMAN = 4, SKIER = 5, FLAG = 6, BRIDGE = 7, WOLF = 8, BEAR = 9, POLAR_BEAR = 10, DOG = 11, SHEEP = 12, PENGUIN = 13,
@@ -20,7 +20,9 @@ public final class World {
 	}
 	private static final int[][] LIVES = { { HARE, GOAT, WOLF, SKIER, BIRD, FLAG, CHOPPER },
 			{ DEER, FOX, BEAR, HARE, WOLF, BIRD, CAMPFIRE }, { DOG, SHEEP, SNOWMAN, SKIER, SHEEP, BIRD, BRIDGE, CAMPFIRE, WALKER, CHILD, DIGGER },
-			{ PENGUIN, POLAR_BEAR, FOX, PENGUIN, GOAT, PENGUIN } };
+			{ PENGUIN, POLAR_BEAR, FOX, PENGUIN, GOAT, PENGUIN },
+			{ POLAR_BEAR, WOLF, HARE, BIRD, POLAR_BEAR },
+			{ PENGUIN, POLAR_BEAR, PENGUIN, BIRD, GOAT } };
 	/** The least room between two living things. */
 	public static final float ROOM = 36f;
 
@@ -41,7 +43,7 @@ public final class World {
 
 	/** Extra trees to plant behind a section in this land. */
 	public static int trees(int biome) {
-		return biome == FOREST ? 5 : biome == ICE ? 0 : biome == VILLAGE ? 1 : 0;
+		return biome == FOREST ? 5 : biome == ICE || biome == TUNDRA || biome == GLACIER ? 0 : biome == VILLAGE ? 1 : 0;
 	}
 
 	/** What to put at {@code metres}, or {@link #NONE} when it is too soon after the last one. */

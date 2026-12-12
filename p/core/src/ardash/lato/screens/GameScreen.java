@@ -1501,6 +1501,7 @@ public class GameScreen implements Screen {
 		final ardash.lato.ui.Panel petPanel = new ardash.lato.ui.PetPanel(gm.getWallet(), host);
 		final ardash.lato.ui.Panel vehiclesPanel = new ardash.lato.ui.VehiclesPanel(gm.getWallet(), host);
 		final ardash.lato.ui.Panel gadgetsPanel = new ardash.lato.ui.GadgetsPanel(gm.getWallet(), host);
+		final ardash.lato.ui.Panel trickBookPanel = new ardash.lato.ui.TrickBookPanel(gm.getWallet(), host);
 		final ardash.lato.ui.Panel ranksPanel = new ardash.lato.ui.RanksPanel(gm.getWallet(), host,
 				new ardash.lato.ui.RanksPanel.Source() {
 					public int best() {
@@ -1564,6 +1565,7 @@ public class GameScreen implements Screen {
 		entries.add(tile("Pets", "Companions on the slope", ardash.lato.ui.MorePanel.COLLECTION, new Color(0.7f, 0.9f, 1f, 1f), petPanel));
 		entries.add(tile("Vehicles", "Sled, snowmobile, yeti", ardash.lato.ui.MorePanel.MODES, new Color(0.5f, 0.8f, 1f, 1f), vehiclesPanel));
 		entries.add(tile("Gadgets", "Equip before each run", ardash.lato.ui.MorePanel.SHOP, new Color(1f, 0.6f, 0.3f, 1f), gadgetsPanel));
+		entries.add(tile("Trick Book", "All tricks and points", ardash.lato.ui.MorePanel.COLLECTION, new Color(0.7f, 0.5f, 1f, 1f), trickBookPanel));
 		final ardash.lato.ui.MorePanel.Hero hero = new ardash.lato.ui.MorePanel.Hero() {
 			public com.badlogic.gdx.graphics.g2d.TextureRegion pose() {
 				final ardash.lato.meta.Garage g = gm.getGarage();
@@ -1596,7 +1598,7 @@ public class GameScreen implements Screen {
 
 		java.util.Collections.addAll(panels, morePanel, garagePanel, missionsPanel, collectionPanel, shopPanel,
 				dailyPanel, helpPanel, modesPanel, statsPanel, ranksPanel,
-				prizeMachinePanel, petPanel, vehiclesPanel, gadgetsPanel);
+				prizeMachinePanel, petPanel, vehiclesPanel, gadgetsPanel, trickBookPanel);
 		layout(new HudLayout() {
 			public void apply(int w, int h) {
 				for (ardash.lato.ui.Panel p : panels)

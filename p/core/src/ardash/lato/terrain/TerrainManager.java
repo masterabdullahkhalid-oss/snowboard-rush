@@ -217,6 +217,8 @@ public class TerrainManager {
 				s = new Steps();
 			if (tier <= 1 && MathUtils.randomBoolean(0.08f))
 				s = new FrozenLake();
+			if (tier >= 1 && MathUtils.randomBoolean(0.07f))
+				s = new SkiJumpRamp();
 			final Vector2 offset = this.getLastSection().last();
 			
 			// the type and size of the new sections is now final
