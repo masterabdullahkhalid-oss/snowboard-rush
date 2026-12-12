@@ -1698,6 +1698,8 @@ public class GameScreen implements Screen {
 		riderAura.follow(at.x, at.y, metreOn.x - at.x, performer.getGroundSpeed(), riderLive);
 		// F12: feed on-ground speed for snow-dust — 0 when in the air
 		riderAura.setOnGroundSpeed(riderLive && !performer.getState().isInAir() ? performer.getGroundSpeed() : 0f);
+		// F8: scarf grows with combo multiplier (max 30x → scarf length 1)
+		riderAura.setScarfLen(riderLive ? Math.min(1f, (gm.getComboMultiplier() - 1) / 29f) : 0f);
 	}
 
 	@Override

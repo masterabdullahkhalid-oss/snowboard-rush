@@ -6,7 +6,9 @@ package ardash.lato.ui;
  */
 final class RiderArt {
 
-	static final int RIDE = 0, JUMP = 1, DUCK = 2, CRASH_ASS = 3, CRASH_NOSE = 4;
+	static final int RIDE = 0, JUMP = 1, DUCK = 2, CRASH_ASS = 3, CRASH_NOSE = 4,
+			GRIND = 5, GRAB_NOSE = 6, GRAB_INDY = 7, GRAB_METHOD = 8,
+			VICTORY = 9; // G10: arms raised, used on results card for high-grade runs
 
 	private static final int LINE = 0x141019, PANTS = 0x2E2B3A, PANTS_LIGHT = 0x45415A, BOOT = 0x6B4A33,
 			SKIN = 0xE9B38F, GLOVE = 0x23222C;
@@ -79,6 +81,15 @@ final class RiderArt {
 		b.ink(0xC4745C).limb(x + 3.4f, y - 5f, x + 6f, y - 4.8f, 0.5f, 0.5f); // mouth
 	}
 
+	/** F8: scarf tail — length 0 (none) to 1 (max), drawn behind the rider's head. */
+	private void scarf(float len) {
+		if (len <= 0f) return;
+		final float sx = 46f, sy = 70f; // base at collar, behind rider
+		final float tail = 10f + len * 55f; // 10 px at min, 65 px at max combo
+		b.ink(0xE83030, 0.9f).limb(sx, sy, sx - tail, sy + tail * 0.3f, 2.4f, 1.2f);
+		b.ink(0xFF6060, 0.5f).limb(sx - tail * 0.5f, sy + tail * 0.15f, sx - tail, sy + tail * 0.3f, 1.4f, 0.8f);
+	}
+
 	/**
 	 * @param pose which of the five
 	 * @param sway -1..1, the little give of knees and arms while riding
@@ -118,7 +129,7 @@ final class RiderArt {
 			a.torso(39, 14, 39, 39);
 			a.head(41, 53);
 			a.arm(41, 37, 54, 28, 64, 31, jacket);
-		} else { // over the nose
+		} else if (pose == CRASH_NOSE) { // over the nose
 			a.arm(62, 22, 72, 36, 84, 42, shade);
 			a.deck(8, 34, 36, 62);
 			a.leg(42, 28, 26, 34, 16, 41, PANTS);
@@ -126,6 +137,48 @@ final class RiderArt {
 			a.torso(45, 29, 66, 19);
 			a.head(80, 14);
 			a.arm(64, 18, 54, 8, 44, 5, jacket);
+		} else if (pose == GRIND) { // F1: low crouch, arms wide for rail balance
+			a.arm(45, 48, 28, 44, 14, 50, shade);    // back arm extended low
+			a.deck(16, 5, 80, 5);
+			a.leg(40, 20, 24, 16, 32, 6, PANTS);     // deeper crouch than DUCK
+			a.leg(47, 20, 68, 18, 60, 6, PANTS_LIGHT);
+			a.torso(42, 21, 52, 42);
+			a.head(60, 54);
+			a.arm(54, 41, 70, 36, 86, 42, jacket);   // front arm out for balance
+		} else if (pose == GRAB_NOSE) { // F1: front hand reaches to nose of board
+			a.arm(46, 56, 32, 50, 18, 54, shade);
+			a.deck(18, 10, 80, 13);
+			a.leg(44, 36, 28, 31, 32, 10, PANTS);
+			a.leg(52, 36, 70, 32, 61, 12, PANTS_LIGHT);
+			a.torso(48, 37, 53, 61);
+			a.head(56, 75);
+			// front arm reaches forward-down to board nose
+			a.arm(55, 59, 72, 50, 84, 36, jacket);
+		} else if (pose == GRAB_INDY) { // F1: front hand grabs toeside rail mid-board
+			a.arm(46, 58, 30, 52, 16, 56, shade);
+			a.deck(18, 10, 80, 13);
+			a.leg(44, 36, 28, 31, 32, 10, PANTS);
+			a.leg(52, 36, 70, 32, 61, 12, PANTS_LIGHT);
+			a.torso(48, 37, 53, 61);
+			a.head(56, 75);
+			// front arm reaches down to toeside mid-board
+			a.arm(55, 59, 68, 40, 72, 22, jacket);
+		} else if (pose == VICTORY) { // G10: arms raised in celebration
+			a.arm(46, 56, 32, 70, 22, 84, shade);    // back arm raised overhead
+			a.deck(16, 5, 80, 5);
+			a.leg(42, 32, 29, 23, 33, 8, PANTS);
+			a.leg(50, 32, 68, 25, 62, 8, PANTS_LIGHT);
+			a.torso(46, 33, 53, 58);
+			a.head(57, 72);
+			a.arm(55, 57, 70, 72, 83, 86, jacket);   // front arm raised overhead
+		} else { // GRAB_METHOD: F1: back hand reaches to heelside tail
+			a.arm(46, 58, 32, 52, 18, 42, shade);    // back arm swoops down to tail
+			a.deck(18, 10, 80, 13);
+			a.leg(44, 36, 28, 31, 32, 10, PANTS);
+			a.leg(52, 36, 70, 32, 61, 12, PANTS_LIGHT);
+			a.torso(48, 37, 53, 61);
+			a.head(56, 75);
+			a.arm(55, 59, 69, 54, 82, 65, jacket);
 		}
 	}
 }

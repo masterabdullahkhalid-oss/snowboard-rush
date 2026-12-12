@@ -16,7 +16,9 @@ import ardash.lato.A.ARAsset;
 public final class RiderLook {
 
 	private static final ARAsset[] POSES = { ARAsset.P1_RIDE, ARAsset.P1_JUMP, ARAsset.P1_DUCK,
-			ARAsset.P1_CRASH_ASS, ARAsset.P1_CRASH_NOSE };
+			ARAsset.P1_CRASH_ASS, ARAsset.P1_CRASH_NOSE,
+			ARAsset.P1_GRIND, ARAsset.P1_GRAB_NOSE, ARAsset.P1_GRAB_INDY, ARAsset.P1_GRAB_METHOD,
+			ARAsset.P1_VICTORY }; // F1 + G10
 
 	/** Jacket and its shade for each rider; the first is the art as drawn. */
 	private static final Color[][] JACKET = {

@@ -62,7 +62,7 @@ import ardash.lato.weather.AmbientColorChangeListener;
 public class Performer extends Group3D implements Disposable, AmbientColorChangeListener {
 	
 	public enum Pose {
-		RIDE, DUCK, JUMP, CRASH_ASS, CRASH_NOSE//, ROLL, FLY, CRASHED, GRIND
+		RIDE, DUCK, JUMP, CRASH_ASS, CRASH_NOSE, GRIND, GRAB_NOSE, GRAB_INDY, GRAB_METHOD, VICTORY
 	}
 	
 	public enum Demise {
@@ -317,7 +317,7 @@ public class Performer extends Group3D implements Disposable, AmbientColorChange
 			} else {
 				body.setLinearVelocity(getGroundSpeed(), 0f);
 				body.setTransform(bx, railY + PERFORMER_WIDTH / 2f, 0f);
-				setPose(Pose.DUCK); // a low, tucked grind stance
+				setPose(Pose.GRIND); // F1: dedicated grind pose (low crouch, arms wide)
 				setRotation(0f);
 				setOriginY(0);
 			}
@@ -347,6 +347,10 @@ public class Performer extends Group3D implements Disposable, AmbientColorChange
 				final String grab = ardash.lato.meta.Rules.grabType(getTimeInState());
 				if (grab != null && pendingGrab == null) {
 					pendingGrab = grab; // awarded at landing
+					// F1: show the matching grab pose for 0.4 s
+					if ("NOSE".equals(grab))        setPose(Pose.GRAB_NOSE);
+					else if ("INDY".equals(grab))   setPose(Pose.GRAB_INDY);
+					else                            setPose(Pose.GRAB_METHOD);
 				}
 			}
 
@@ -963,6 +967,12 @@ public class Performer extends Group3D implements Disposable, AmbientColorChange
 		ardash.lato.utils.Sfx.play(ardash.lato.utils.Sfx.Event.CRASH); // sound hook
 		getGameScreen().triggerHitStop(0.09f); // punchy micro-freeze on impact (reduce-motion aware)
 		getGameScreen().shake(0.7f, 0.45f);    // camera kick on crash
+		// F7: slide deceleration → get-up pose at 0.9 s (before the 2 s results dialog)
+		addAction(Actions3D.sequence(
+				Actions3D.delay(0.9f),
+				Actions3D.run(new Runnable() { @Override public void run() {
+					if (getState().isCrashed() && speed < 1.5f) setPose(Pose.RIDE);
+				}})));
 		addAction(Actions3D.sequence(
 				Actions3D.delay(2f),
 				Actions3D.run(new Runnable() {
@@ -970,6 +980,9 @@ public class Performer extends Group3D implements Disposable, AmbientColorChange
 					public void run() {
 						// analytics: record what killed the run (balancing which hazards hurt most)
 						ardash.lato.utils.Analytics.crash(getCauseOfDeath().name(), getTraveledDistanceMeters());
+						// G10: victory pose for grade-3 (top-grade) runs
+						if (getGameScreen().gm.getRunGrade(getTraveledDistanceMeters()) >= 3)
+							setPose(Pose.VICTORY);
 						if (getGameScreen().gm.isZen()) { // no card and no blur: bank the run and go again
 							getGameScreen().gm.submitRunResult(getTraveledDistanceMeters(),
 									getGameScreen().gm.getCoinsPickedUpThisRound());

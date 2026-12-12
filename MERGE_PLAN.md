@@ -91,9 +91,9 @@
 | Task | Kaam |
 |---|---|
 | F1 🔧 **M** | Sawar ki poori animation set (§4.6) |
-| F7 S | Girne ke baad phisalna + uthna |
-| F8 S | Scarf combo ke saath lamba |
-| G10 C | Title par aap ka rider + jeet ka pose |
+| ~~F7 S~~ ✅ | Girne ke baad phisalna + uthna |
+| ~~F8 S~~ ✅ | Scarf combo ke saath lamba |
+| ~~G10 C~~ ✅ | Title par aap ka rider + jeet ka pose |
 - **Files:** `ui/RiderArt.java`, `Performer` pose hooks
 - **Verify:** har pose (ride/grind/air/crash/win) screenshot.
 

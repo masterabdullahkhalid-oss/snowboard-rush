@@ -36,6 +36,7 @@ public class RiderAura extends Actor {
 	private float onGroundSpeed; // m/s, fed each frame; 0 when in air
 	private final Color burstColour = new Color();
 	private float burstAge = 1f;
+	private float scarfLen = 0f; // F8: 0..1, fed by combo multiplier each frame
 
 	public RiderAura(PowerUps powers, boolean reducedMotion) {
 		this.powers = powers;
@@ -53,6 +54,9 @@ public class RiderAura extends Actor {
 
 	/** F12: set on-ground speed (m/s); pass 0 when in the air to stop emitting snow dust. */
 	public void setOnGroundSpeed(float mps) { onGroundSpeed = mps; }
+
+	/** F8: set scarf length from current combo multiplier (0 = no combo, max combo → 1). */
+	public void setScarfLen(float len) { scarfLen = len; }
 
 	/** The rider's centre on screen, the pixels in a metre there, and the speed in m/s; or hide it. */
 	public void follow(float screenX, float screenY, float pixelsPerMetre, float speed, boolean visible) {
@@ -115,6 +119,17 @@ public class RiderAura extends Actor {
 			return;
 		final float old = batch.getPackedColor();
 		final float m = metre;
+		// F8: scarf — red tail streaming behind the rider, length grows with combo
+		if (scarfLen > 0.05f && !ardash.lato.Settings.isReduceMotion()) {
+			final float tail = m * (0.5f + scarfLen * 2.8f);
+			final float wave = com.badlogic.gdx.math.MathUtils.sin(time * 6f) * m * 0.18f * scarfLen;
+			pen.line(batch, riderX, riderY + m * 0.72f,
+					riderX - tail, riderY + m * 0.72f + wave,
+					m * 0.11f, c.set(0.90f, 0.15f, 0.15f, 0.80f * parentAlpha * Math.min(1f, scarfLen * 2.5f)));
+			pen.line(batch, riderX - tail * 0.6f, riderY + m * 0.72f + wave * 0.5f,
+					riderX - tail, riderY + m * 0.72f + wave,
+					m * 0.07f, c.set(1f, 0.55f, 0.55f, 0.50f * parentAlpha * Math.min(1f, scarfLen * 2.5f)));
+		}
 		for (int i = 0; i < TRAIL; i++) {
 			if (age[i] >= 1f)
 				continue;
