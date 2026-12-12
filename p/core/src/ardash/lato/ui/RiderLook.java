@@ -37,17 +37,43 @@ public final class RiderLook {
 		return JACKET[rider][0];
 	}
 
-	/** Frames of the riding sway, kept after the five poses on each sheet. */
+	/** Frames per sway cycle; each animated pose gets its own bank of this many frames. */
 	public static final int SWAY = 6;
+
+	/** Art-pose indices for use by callers outside this package. */
+	public static final int ART_RIDE = RiderArt.RIDE, ART_GRIND = RiderArt.GRIND,
+			ART_GRAB_NOSE = RiderArt.GRAB_NOSE, ART_GRAB_INDY = RiderArt.GRAB_INDY,
+			ART_GRAB_METHOD = RiderArt.GRAB_METHOD, ART_VICTORY = RiderArt.VICTORY;
+
+	/**
+	 * Poses that have their own sway bank, in sheet order after the static poses.
+	 * Index into this array × SWAY + POSES.length gives the bank offset.
+	 */
+	private static final int[] SWAY_POSES = {
+			RiderArt.RIDE, RiderArt.GRIND,
+			RiderArt.GRAB_NOSE, RiderArt.GRAB_INDY, RiderArt.GRAB_METHOD,
+			RiderArt.VICTORY };
 
 	/** The picture of pose {@code index} (0 ride, 1 jump, 2 duck, 3 and 4 the falls). */
 	public static TextureRegion pose(int rider, int board, int index) {
 		return sheet(rider, board)[index];
 	}
 
-	/** The riding picture at a moment of the sway; {@code phase} counts 0..{@link #SWAY}-1 and round again. */
+	/**
+	 * The riding picture at a moment of the sway for a given pose.
+	 * Falls back to the RIDE sway when the pose has no dedicated bank.
+	 */
+	public static TextureRegion sway(int rider, int board, int poseIndex, int phase) {
+		int bank = 0; // default: RIDE bank
+		for (int i = 0; i < SWAY_POSES.length; i++) {
+			if (SWAY_POSES[i] == poseIndex) { bank = i; break; }
+		}
+		return sheet(rider, board)[POSES.length + bank * SWAY + Math.abs(phase) % SWAY];
+	}
+
+	/** The riding picture at a moment of the RIDE sway; {@code phase} counts 0..{@link #SWAY}-1. */
 	public static TextureRegion sway(int rider, int board, int phase) {
-		return sheet(rider, board)[POSES.length + Math.abs(phase) % SWAY];
+		return sway(rider, board, RiderArt.RIDE, phase);
 	}
 
 	public static TextureRegion pose(int rider, int board, ARAsset asset) {
@@ -68,18 +94,23 @@ public final class RiderLook {
 	}
 
 	private static TextureRegion[] paint(int rider, int board) {
-		final int count = POSES.length + SWAY;
+		final int count = POSES.length + SWAY_POSES.length * SWAY;
 		final Brush[] brushes = new Brush[count];
+		final int jac = rgb(JACKET[rider][0]), shd = rgb(JACKET[rider][1]), brd = rgb(BOARD[board]);
 		for (int i = 0; i < count; i++) {
 			brushes[i] = new Brush(256);
-			final float sway = i < POSES.length ? 0f : MathUtils.sin(MathUtils.PI2 * (i - POSES.length) / SWAY);
-			RiderArt.paint(brushes[i], i < POSES.length ? i : RiderArt.RIDE, sway, rgb(JACKET[rider][0]),
-					rgb(JACKET[rider][1]), rgb(BOARD[board]));
+			if (i < POSES.length) {
+				RiderArt.paint(brushes[i], i, 0f, jac, shd, brd);
+			} else {
+				final int bank = (i - POSES.length) / SWAY;
+				final int frame = (i - POSES.length) % SWAY;
+				final float sway = MathUtils.sin(MathUtils.PI2 * frame / SWAY);
+				RiderArt.paint(brushes[i], SWAY_POSES[bank], sway, jac, shd, brd);
+			}
 		}
 		final TextureRegion[] regions = new TextureRegion[count];
 		for (int i = 0; i < count; i++) {
 			final AtlasRegion region = new AtlasRegion(brushes[i].finish(), 0, 0, 256, 256);
-			// the way display tells the poses apart by it
 			region.name = A.getTextureRegion(POSES[i < POSES.length ? i : 0]).name;
 			regions[i] = region;
 		}

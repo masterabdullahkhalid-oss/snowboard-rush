@@ -221,18 +221,26 @@ public class Performer extends Group3D implements Disposable, AmbientColorChange
 	private float swayClock;
 	private int swayShown = -1;
 
-	/** Knees and arms give a little as the board runs over the snow, quicker the faster it goes. */
+	/** Knees and arms give a little as the board runs; also animates grind balance and mid-air tricks. */
 	private void sway(float delta) {
-		if (ardash.lato.Settings.isReduceMotion() || state.isInAir() || state.isCrashed() || !state.isStarted()
-				|| pose != Pose.RIDE)
+		if (ardash.lato.Settings.isReduceMotion() || state.isCrashed() || !state.isStarted())
 			return;
-		swayClock += delta * (4f + getSpeedPercentage() * 7f);
+		final boolean animated = pose == Pose.RIDE || pose == Pose.GRIND
+				|| pose == Pose.GRAB_NOSE || pose == Pose.GRAB_INDY || pose == Pose.GRAB_METHOD
+				|| pose == Pose.VICTORY;
+		if (!animated)
+			return;
+		// RIDE/GRIND: quicker at higher speed; grab/victory: steady 5 Hz bob
+		final float rate = (pose == Pose.RIDE || pose == Pose.GRIND)
+				? 4f + getSpeedPercentage() * 7f : 5f;
+		swayClock += delta * rate;
 		final int phase = (int) swayClock % ardash.lato.ui.RiderLook.SWAY;
 		if (phase == swayShown)
 			return;
 		swayShown = phase;
-		final com.badlogic.gdx.graphics.g2d.TextureRegion picture = ardash.lato.ui.RiderLook.sway(lookRider, lookBoard, phase);
-		final Image3D img = poses.get(Pose.RIDE);
+		final int poseArtIndex = poseToArtIndex(pose);
+		final com.badlogic.gdx.graphics.g2d.TextureRegion picture = ardash.lato.ui.RiderLook.sway(lookRider, lookBoard, poseArtIndex, phase);
+		final Image3D img = poses.get(pose);
 		for (com.badlogic.gdx.graphics.g3d.Material m : img.materials) {
 			final com.badlogic.gdx.graphics.g3d.attributes.TextureAttribute diffuse = (com.badlogic.gdx.graphics.g3d.attributes.TextureAttribute) m
 					.get(com.badlogic.gdx.graphics.g3d.attributes.TextureAttribute.Diffuse);
@@ -242,6 +250,17 @@ public class Performer extends Group3D implements Disposable, AmbientColorChange
 					.get(com.badlogic.gdx.graphics.g3d.attributes.TextureAttribute.Emissive);
 			if (glow != null)
 				glow.set(picture);
+		}
+	}
+
+	private static int poseToArtIndex(Pose p) {
+		switch (p) {
+		case GRIND:      return ardash.lato.ui.RiderLook.ART_GRIND;
+		case GRAB_NOSE:  return ardash.lato.ui.RiderLook.ART_GRAB_NOSE;
+		case GRAB_INDY:  return ardash.lato.ui.RiderLook.ART_GRAB_INDY;
+		case GRAB_METHOD:return ardash.lato.ui.RiderLook.ART_GRAB_METHOD;
+		case VICTORY:    return ardash.lato.ui.RiderLook.ART_VICTORY;
+		default:         return ardash.lato.ui.RiderLook.ART_RIDE;
 		}
 	}
 
@@ -603,7 +622,8 @@ public class Performer extends Group3D implements Disposable, AmbientColorChange
 	
 	public void setPose(Pose newPose) {
 		if (this.pose == newPose)
-			return; // already showing this pose - no re-trigger
+			return;
+		swayShown = -1; // force sway refresh on the new pose
 		final Image3D old = poses.get(this.pose);
 		final Image3D next = poses.get(newPose);
 		this.pose = newPose;

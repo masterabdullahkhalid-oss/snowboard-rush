@@ -137,48 +137,46 @@ final class RiderArt {
 			a.torso(45, 29, 66, 19);
 			a.head(80, 14);
 			a.arm(64, 18, 54, 8, 44, 5, jacket);
-		} else if (pose == GRIND) { // F1: low crouch, arms wide for rail balance
-			a.arm(45, 48, 28, 44, 14, 50, shade);    // back arm extended low
+		} else if (pose == GRIND) { // F1: low crouch, arms wide for rail balance; sway = weight shift
+			a.arm(45, 48 + s * 1.8f, 28, 44 + s, 14, 50 + s * 2f, shade);
 			a.deck(16, 5, 80, 5);
-			a.leg(40, 20, 24, 16, 32, 6, PANTS);     // deeper crouch than DUCK
-			a.leg(47, 20, 68, 18, 60, 6, PANTS_LIGHT);
-			a.torso(42, 21, 52, 42);
-			a.head(60, 54);
-			a.arm(54, 41, 70, 36, 86, 42, jacket);   // front arm out for balance
-		} else if (pose == GRAB_NOSE) { // F1: front hand reaches to nose of board
-			a.arm(46, 56, 32, 50, 18, 54, shade);
+			a.leg(40, 20 + s * 0.8f, 24, 16 + s * 0.4f, 32, 6, PANTS);
+			a.leg(47, 20 + s * 0.8f, 68, 18 + s * 0.4f, 60, 6, PANTS_LIGHT);
+			a.torso(42, 21 + s * 1.2f, 52, 42 + s);
+			a.head(60, 54 + s * 1.2f);
+			a.arm(54, 41 + s, 70, 36 + s, 86, 42 - s * 2f, jacket);
+		} else if (pose == GRAB_NOSE) { // F1: front hand reaches to nose; sway = mid-air bob
+			a.arm(46, 56 + s, 32, 50 + s * 0.5f, 18, 54 + s, shade);
 			a.deck(18, 10, 80, 13);
-			a.leg(44, 36, 28, 31, 32, 10, PANTS);
-			a.leg(52, 36, 70, 32, 61, 12, PANTS_LIGHT);
-			a.torso(48, 37, 53, 61);
-			a.head(56, 75);
-			// front arm reaches forward-down to board nose
-			a.arm(55, 59, 72, 50, 84, 36, jacket);
-		} else if (pose == GRAB_INDY) { // F1: front hand grabs toeside rail mid-board
-			a.arm(46, 58, 30, 52, 16, 56, shade);
+			a.leg(44, 36 + s * 0.5f, 28, 31, 32, 10, PANTS);
+			a.leg(52, 36 + s * 0.5f, 70, 32, 61, 12, PANTS_LIGHT);
+			a.torso(48, 37 + s * 0.8f, 53, 61 + s * 0.6f);
+			a.head(56, 75 + s);
+			a.arm(55, 59 + s * 0.6f, 72, 50 + s * 0.4f, 84, 36, jacket);
+		} else if (pose == GRAB_INDY) { // F1: front hand grabs toeside rail; sway = mid-air bob
+			a.arm(46, 58 + s, 30, 52 + s * 0.5f, 16, 56 + s, shade);
 			a.deck(18, 10, 80, 13);
-			a.leg(44, 36, 28, 31, 32, 10, PANTS);
-			a.leg(52, 36, 70, 32, 61, 12, PANTS_LIGHT);
-			a.torso(48, 37, 53, 61);
-			a.head(56, 75);
-			// front arm reaches down to toeside mid-board
-			a.arm(55, 59, 68, 40, 72, 22, jacket);
-		} else if (pose == VICTORY) { // G10: arms raised in celebration
-			a.arm(46, 56, 32, 70, 22, 84, shade);    // back arm raised overhead
+			a.leg(44, 36 + s * 0.5f, 28, 31, 32, 10, PANTS);
+			a.leg(52, 36 + s * 0.5f, 70, 32, 61, 12, PANTS_LIGHT);
+			a.torso(48, 37 + s * 0.8f, 53, 61 + s * 0.6f);
+			a.head(56, 75 + s);
+			a.arm(55, 59 + s * 0.6f, 68, 40, 72, 22, jacket);
+		} else if (pose == VICTORY) { // G10: arms raised; sway = triumphant wave
+			a.arm(46, 56 + s * 2f, 32, 70 + s * 2.5f, 22, 84 + s * 3f, shade);
 			a.deck(16, 5, 80, 5);
-			a.leg(42, 32, 29, 23, 33, 8, PANTS);
-			a.leg(50, 32, 68, 25, 62, 8, PANTS_LIGHT);
-			a.torso(46, 33, 53, 58);
-			a.head(57, 72);
-			a.arm(55, 57, 70, 72, 83, 86, jacket);   // front arm raised overhead
-		} else { // GRAB_METHOD: F1: back hand reaches to heelside tail
-			a.arm(46, 58, 32, 52, 18, 42, shade);    // back arm swoops down to tail
+			a.leg(42, 32 + s * 0.5f, 29, 23 + s * 0.3f, 33, 8, PANTS);
+			a.leg(50, 32 + s * 0.5f, 68, 25 + s * 0.3f, 62, 8, PANTS_LIGHT);
+			a.torso(46, 33 + s * 0.8f, 53, 58 + s * 0.6f);
+			a.head(57, 72 + s * 0.8f);
+			a.arm(55, 57 + s * 2f, 70, 72 + s * 2.5f, 83, 86 + s * 3f, jacket);
+		} else { // GRAB_METHOD: F1: back hand reaches to heelside tail; sway = mid-air bob
+			a.arm(46, 58 + s, 32, 52 + s * 0.5f, 18, 42 + s, shade);
 			a.deck(18, 10, 80, 13);
-			a.leg(44, 36, 28, 31, 32, 10, PANTS);
-			a.leg(52, 36, 70, 32, 61, 12, PANTS_LIGHT);
-			a.torso(48, 37, 53, 61);
-			a.head(56, 75);
-			a.arm(55, 59, 69, 54, 82, 65, jacket);
+			a.leg(44, 36 + s * 0.5f, 28, 31, 32, 10, PANTS);
+			a.leg(52, 36 + s * 0.5f, 70, 32, 61, 12, PANTS_LIGHT);
+			a.torso(48, 37 + s * 0.8f, 53, 61 + s * 0.6f);
+			a.head(56, 75 + s);
+			a.arm(55, 59 + s * 0.6f, 69, 54 + s * 0.4f, 82, 65, jacket);
 		}
 	}
 }
