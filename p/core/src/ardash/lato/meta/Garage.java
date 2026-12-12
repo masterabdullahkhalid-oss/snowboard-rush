@@ -6,8 +6,8 @@ package ardash.lato.meta;
  */
 public final class Garage {
 
-	/** The three shelves. */
-	public static final int BOARD = 0, RIDER = 1, TRAIL = 2;
+	/** The four shelves. */
+	public static final int BOARD = 0, RIDER = 1, TRAIL = 2, GEAR = 3;
 
 	public static final String[] BOARD_NAME = { "Pine", "Glacier", "Ember", "Cyclone", "Lodestone", "Aurora" };
 	public static final String[] BOARD_ABILITY = { "Your first board", "Forgiving landings", "Higher jumps",
@@ -37,6 +37,17 @@ public final class Garage {
 			"Owns the night", "Born in blue" };
 	private static final int[] RIDER_STARS = { 0, 3, 6, 10, 15 };
 
+	// G2: gear/accessories shelf
+	public static final String[] GEAR_NAME  = { "None", "Snow Cap", "Goggles", "Scarf Wrap", "Pro Helmet", "Yeti Mask" };
+	public static final String[] GEAR_ABOUT = { "No accessory", "Classic beanie", "Better vision", "Warm & stylish",
+			"Competition-grade", "Yeti challenge reward" };
+	/** Which Garage.Stat (or -1 for none) each gear piece boosts. */
+	public static final int[] GEAR_STAT = { -1, Garage.GRIP, Garage.SPIN, Garage.SPEED, Garage.JUMP, Garage.MAGNET };
+	/** Amount added (0..1 scale). */
+	public static final float[] GEAR_BONUS = { 0f, 0.08f, 0.08f, 0.05f, 0.10f, 0.12f };
+	private static final int[] GEAR_COINS = { 0, 300, 600, 1200, 3000, 0 }; // Yeti Mask = reward only
+	private static final int[] GEAR_GEMS  = { 0, 0, 0, 5, 20, 0 };
+
 	public static final String[] TRAIL_NAME = { "Powder", "Gold", "Cyan", "Rose", "Snow white", "Aurora" };
 	public static final String[] TRAIL_ABOUT = { "Soft and classic", "A rich glow", "Cool and clean",
 			"A warm blush", "Pure as snow", "Northern lights" };
@@ -64,7 +75,10 @@ public final class Garage {
 	}
 
 	public static int count(int shelf) {
-		return shelf == BOARD ? BOARD_NAME.length : shelf == RIDER ? RIDER_NAME.length : TRAIL_NAME.length;
+		if (shelf == BOARD)  return BOARD_NAME.length;
+		if (shelf == RIDER)  return RIDER_NAME.length;
+		if (shelf == GEAR)   return GEAR_NAME.length;
+		return TRAIL_NAME.length;
 	}
 
 	public boolean owns(int shelf, int item) {
@@ -72,11 +86,16 @@ public final class Garage {
 			return true;
 		if (shelf == TRAIL)
 			return (read(Treasures.TRAILS) & TRAIL_BIT[item]) != 0;
+		if (shelf == GEAR)
+			return (read("gearOwned") & 1 << item) != 0;
 		return (read(shelf == BOARD ? "boardOwned" : "charOwned") & 1 << item) != 0;
 	}
 
 	private static String selectedKey(int shelf) {
-		return shelf == BOARD ? "boardSel" : shelf == RIDER ? "charSel" : "trailSel";
+		if (shelf == BOARD) return "boardSel";
+		if (shelf == RIDER) return "charSel";
+		if (shelf == GEAR)  return "gearSel";
+		return "trailSel";
 	}
 
 	public int selected(int shelf) {
@@ -98,11 +117,14 @@ public final class Garage {
 					: new int[] { BOARD_COINS[item], BOARD_GEMS[item], 0 };
 		if (shelf == RIDER)
 			return new int[] { 0, 0, RIDER_STARS[item] };
+		if (shelf == GEAR)
+			return new int[] { GEAR_COINS[item], GEAR_GEMS[item], 0 };
 		return new int[] { forSale(shelf, item) ? TRAIL_PRICE : 0, 0, 0 };
 	}
 
 	/** Whether money (or, for the last board, the three parts) can get it; two trails are rewards only. */
 	public boolean forSale(int shelf, int item) {
+		if (shelf == GEAR) return item > 0 && GEAR_COINS[item] + GEAR_GEMS[item] > 0;
 		return shelf != TRAIL || item >= TRAIL_GOLD && item <= TRAIL_ROSE;
 	}
 
@@ -129,12 +151,20 @@ public final class Garage {
 			return false;
 		if (shelf == TRAIL)
 			write(Treasures.TRAILS, read(Treasures.TRAILS) | TRAIL_BIT[item]);
+		else if (shelf == GEAR)
+			write("gearOwned", read("gearOwned") | 1 << item);
 		else {
 			final String key = shelf == BOARD ? "boardOwned" : "charOwned";
 			write(key, read(key) | 1 << item);
 		}
 		write(selectedKey(shelf), item);
 		return true;
+	}
+
+	/** Gear stat bonus added on top of board stats (0 = no bonus). */
+	public float gearBonus(int stat) {
+		final int g = selected(GEAR);
+		return g > 0 && GEAR_STAT[g] == stat ? GEAR_BONUS[g] : 0f;
 	}
 
 	// ---- board upgrades ----
@@ -173,25 +203,25 @@ public final class Garage {
 	// ---- what the chosen board does in the run ----
 
 	public float jumpFactor() {
-		return 1f + JUMP_BONUS * current(JUMP);
+		return 1f + JUMP_BONUS * Math.min(1f, current(JUMP) + gearBonus(JUMP));
 	}
 
 	public float speedCapFactor() {
-		return 1f + SPEED_BONUS * current(SPEED);
+		return 1f + SPEED_BONUS * Math.min(1f, current(SPEED) + gearBonus(SPEED));
 	}
 
 	public float spinFactor() {
-		return 1f + SPIN_BONUS * current(SPIN);
+		return 1f + SPIN_BONUS * Math.min(1f, current(SPIN) + gearBonus(SPIN));
 	}
 
 	/** Extra degrees of tilt a landing forgives. */
 	public float landingTolerance() {
-		return GRIP_DEGREES * current(GRIP);
+		return GRIP_DEGREES * Math.min(1f, current(GRIP) + gearBonus(GRIP));
 	}
 
 	/** How far the board alone pulls coins, in metres (0 = not at all). */
 	public float coinPull() {
-		return MAGNET_METRES * current(MAGNET);
+		return MAGNET_METRES * Math.min(1f, current(MAGNET) + gearBonus(MAGNET));
 	}
 
 	/** How much the board widens the magnet power-up. */

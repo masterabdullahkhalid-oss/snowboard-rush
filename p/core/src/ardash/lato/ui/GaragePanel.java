@@ -16,13 +16,15 @@ import ardash.lato.meta.Wallet;
  */
 public class GaragePanel extends Panel {
 
-	private static final String[] TABS = { "Boards", "Riders", "Trails" };
+	private static final String[] TABS = { "Boards", "Riders", "Trails", "Gear" };
 
 	private final Garage garage;
 	private final Wallet money;
 	private final Color c = new Color(), c2 = new Color();
 	private final Rectangle[] card = new Rectangle[6], button = new Rectangle[6], upgrade = new Rectangle[6];
 	private int shelf = Garage.BOARD;
+	/** tab index → shelf index mapping (Gear is tab 3 → shelf 3; Trails is tab 2 → shelf 2). */
+	private static final int[] TAB_TO_SHELF = { Garage.BOARD, Garage.RIDER, Garage.TRAIL, Garage.GEAR };
 
 	public GaragePanel(Garage garage, Wallet wallet, Host host) {
 		super(host, wallet);
@@ -54,7 +56,7 @@ public class GaragePanel extends Panel {
 	private void arrange() {
 		final float w = getWidth(), h = getHeight();
 		final int n = Garage.count(shelf);
-		final int columns = n <= 5 ? n : 3, rows = n <= 5 ? 1 : 2;
+		final int columns = n <= 4 ? n : 3, rows = n <= 4 ? 1 : (n + 2) / 3;
 		final float gap = 2.5f * u;
 		final float cw = Math.min(50f * u, (w - gap * (columns + 1)) / columns);
 		final float ch = rows == 1 ? 52f * u : 30f * u;
@@ -84,7 +86,10 @@ public class GaragePanel extends Panel {
 			garage.select(shelf, i);
 			done();
 		} else if (!garage.forSale(shelf, i)) {
-			say(i == Garage.TRAIL_WHITE ? "Complete RIDER letters to get it" : "Found only inside chests");
+			final String why = (shelf == Garage.GEAR && i == Garage.GEAR_NAME.length - 1)
+					? "Win the Yeti Challenge to unlock"
+					: (i == Garage.TRAIL_WHITE ? "Complete RIDER letters to get it" : "Found only inside chests");
+			say(why);
 			host.click(false);
 		} else if (garage.buy(shelf, i)) {
 			say(name(i) + " is yours");
@@ -113,14 +118,15 @@ public class GaragePanel extends Panel {
 	}
 
 	private String name(int item) {
-		return shelf == Garage.BOARD ? Garage.BOARD_NAME[item]
-				: shelf == Garage.RIDER ? Garage.RIDER_NAME[item] : Garage.TRAIL_NAME[item];
+		if (shelf == Garage.BOARD)  return Garage.BOARD_NAME[item];
+		if (shelf == Garage.RIDER)  return Garage.RIDER_NAME[item];
+		if (shelf == Garage.GEAR)   return Garage.GEAR_NAME[item];
+		return Garage.TRAIL_NAME[item];
 	}
 
 	@Override
 	protected void content(Batch batch) {
-		if (tab() != shelf)
-			shelf = tab(); // the tabs are in the same order as the shelves
+		shelf = TAB_TO_SHELF[tab()];
 		arrange();
 		final float a = alpha;
 		for (int i = 0; i < Garage.count(shelf); i++) {
@@ -157,6 +163,8 @@ public class GaragePanel extends Panel {
 			board(batch, i, level, r, a);
 		else if (shelf == Garage.RIDER)
 			rider(batch, i, r, a);
+		else if (shelf == Garage.GEAR)
+			gear(batch, i, r, a);
 		else
 			trail(batch, i, r, a);
 
@@ -253,6 +261,23 @@ public class GaragePanel extends Panel {
 		RiderLook.trail(i, time, c);
 		c.a = 0.5f * a;
 		pen.glow(batch, x1, mid, 10f * u, 10f * u, c);
+	}
+
+	private void gear(Batch batch, int i, Rectangle r, float a) {
+		text(batch, Garage.GEAR_ABOUT[i], r.x + 2f * u, r.y + r.height - 8.8f * u, 2.1f * u,
+				c.set(1f, 1f, 1f, 0.65f * a));
+		// stat label
+		final int statIdx = Garage.GEAR_STAT[i];
+		if (statIdx >= 0) {
+			final String bonus = "+" + (int)(Garage.GEAR_BONUS[i] * 100f) + "% " + Garage.STAT_NAME[statIdx];
+			text(batch, bonus, r.x + 2f * u, r.y + 10.5f * u, 2.4f * u, c.set(GOLD.r, GOLD.g, GOLD.b, a));
+		}
+		// animated gear icon (simple circles + cross)
+		final float cx = r.x + r.width * 0.5f, cy = r.y + 20f * u + MathUtils.sin(time * 1.5f + i) * 0.4f * u;
+		final float sz = Math.min(10f * u, r.width * 0.3f);
+		pen.glow(batch, cx, cy, sz * 2.2f, sz * 2.2f, c.set(0.5f + i * 0.08f, 0.7f, 1f, 0.3f * a));
+		pen.dot(batch, cx, cy, sz, c.set(0.4f + i * 0.07f, 0.6f, 0.9f, 0.9f * a));
+		pen.dot(batch, cx, cy, sz * 0.5f, c.set(0.9f, 0.95f, 1f, a));
 	}
 
 	private void pill(Batch batch, Rectangle r, String label, Color color, boolean filled, float a) {

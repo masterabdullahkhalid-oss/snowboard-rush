@@ -52,6 +52,10 @@ public class RiderAura extends Actor {
 		orbFactor = magnetFactor;
 	}
 
+	// G4: board index for per-board visual effects (Ember=2 fire glow, Glacier=1 ice, Lodestone=4 gold, Aurora=5 rainbow)
+	private int boardIndex = 0;
+	public void setBoardIndex(int b) { boardIndex = b; }
+
 	/** F12: set on-ground speed (m/s); pass 0 when in the air to stop emitting snow dust. */
 	public void setOnGroundSpeed(float mps) { onGroundSpeed = mps; }
 
@@ -119,6 +123,30 @@ public class RiderAura extends Actor {
 			return;
 		final float old = batch.getPackedColor();
 		final float m = metre;
+		// G4: board-specific aura glow under the rider (Glacier=ice blue, Ember=fire orange, Lodestone=gold, Aurora=rainbow)
+		if (boardIndex > 0 && !ardash.lato.Settings.isReduceMotion()) {
+			final float pulse = 0.6f + 0.4f * com.badlogic.gdx.math.MathUtils.sin(time * 2.2f);
+			switch (boardIndex) {
+				case 1: pen.glow(batch, riderX, riderY, m * 1.8f, m * 0.6f, c.set(0.4f, 0.8f, 1.0f, 0.22f * pulse * parentAlpha)); break; // Glacier
+				case 2: pen.glow(batch, riderX, riderY, m * 1.8f, m * 0.6f, c.set(1.0f, 0.4f, 0.1f, 0.22f * pulse * parentAlpha)); break; // Ember
+				case 3: pen.glow(batch, riderX, riderY, m * 1.8f, m * 0.6f, c.set(0.5f, 1.0f, 0.4f, 0.22f * pulse * parentAlpha)); break; // Cyclone
+				case 4: pen.glow(batch, riderX, riderY, m * 2.0f, m * 0.7f, c.set(1.0f, 0.85f, 0.2f, 0.28f * pulse * parentAlpha)); break; // Lodestone
+				case 5: // Aurora — slow rainbow shift
+					final float h = (time * 0.15f) % 1f;
+					final int qi = (int)(h * 6); final float f = h * 6f - qi;
+					switch (qi % 6) {
+						case 0: c.set(1f, f, 0f, 0.3f * parentAlpha); break;
+						case 1: c.set(1f-f, 1f, 0f, 0.3f * parentAlpha); break;
+						case 2: c.set(0f, 1f, f, 0.3f * parentAlpha); break;
+						case 3: c.set(0f, 1f-f, 1f, 0.3f * parentAlpha); break;
+						case 4: c.set(f, 0f, 1f, 0.3f * parentAlpha); break;
+						default: c.set(1f, 0f, 1f-f, 0.3f * parentAlpha); break;
+					}
+					pen.glow(batch, riderX, riderY, m * 2.2f, m * 0.8f, c);
+					break;
+				default: break;
+			}
+		}
 		// F8: scarf — red tail streaming behind the rider, length grows with combo
 		if (scarfLen > 0.05f && !ardash.lato.Settings.isReduceMotion()) {
 			final float tail = m * (0.5f + scarfLen * 2.8f);

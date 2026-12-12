@@ -676,6 +676,7 @@ public class GameScreen implements Screen {
 		riderAura = new ardash.lato.ui.RiderAura(gm.getPowers(), Settings.isReduceMotion());
 		guiStage.addActor(riderAura);
 		riderAura.setLoadout(gm.getGarage().trailInUse(), gm.getGarage().orbMagnetFactor());
+		riderAura.setBoardIndex(gm.getGarage().selected(ardash.lato.meta.Garage.BOARD));
 		final ardash.lato.ui.PowerHud powerHud = new ardash.lato.ui.PowerHud(gm.getPowers());
 		layout(new HudLayout() {
 			public void apply(int w, int h) { powerHud.layout(Settings.isHudMirrored() ? w - h * 0.2f : 15f, h * 0.745f, h); }
@@ -1496,6 +1497,10 @@ public class GameScreen implements Screen {
 		final ardash.lato.ui.Panel shopPanel = new ardash.lato.ui.ShopPanel(gm.getShop(), gm.getWallet(), host);
 		dailyPanel = new ardash.lato.ui.DailyPanel(gm.getDailyGift(), gm.getWallet(), host);
 		final ardash.lato.ui.Panel helpPanel = new ardash.lato.ui.HelpPanel(gm.getWallet(), host);
+		final ardash.lato.ui.Panel prizeMachinePanel = new ardash.lato.ui.PrizeMachinePanel(gm.getWallet(), gm.getTreasures(), host);
+		final ardash.lato.ui.Panel petPanel = new ardash.lato.ui.PetPanel(gm.getWallet(), host);
+		final ardash.lato.ui.Panel vehiclesPanel = new ardash.lato.ui.VehiclesPanel(gm.getWallet(), host);
+		final ardash.lato.ui.Panel gadgetsPanel = new ardash.lato.ui.GadgetsPanel(gm.getWallet(), host);
 		final ardash.lato.ui.Panel ranksPanel = new ardash.lato.ui.RanksPanel(gm.getWallet(), host,
 				new ardash.lato.ui.RanksPanel.Source() {
 					public int best() {
@@ -1555,6 +1560,10 @@ public class GameScreen implements Screen {
 		// R1/R6/R8 stubs — visible in menu, full content coming in later batches
 		entries.add(tile("Word Hunt", "Find hidden letters", ardash.lato.ui.MorePanel.COLLECTION, new Color(0.4f, 0.9f, 0.5f, 1f), collectionPanel));
 		entries.add(tile("Weekly", "7-day challenge", ardash.lato.ui.MorePanel.GIFT, new Color(0.9f, 0.6f, 0.3f, 1f), missionsPanel));
+		entries.add(tile("Prize Machine", "Spin for gems and coins", ardash.lato.ui.MorePanel.SHOP, new Color(0.95f, 0.75f, 0.2f, 1f), prizeMachinePanel));
+		entries.add(tile("Pets", "Companions on the slope", ardash.lato.ui.MorePanel.COLLECTION, new Color(0.7f, 0.9f, 1f, 1f), petPanel));
+		entries.add(tile("Vehicles", "Sled, snowmobile, yeti", ardash.lato.ui.MorePanel.MODES, new Color(0.5f, 0.8f, 1f, 1f), vehiclesPanel));
+		entries.add(tile("Gadgets", "Equip before each run", ardash.lato.ui.MorePanel.SHOP, new Color(1f, 0.6f, 0.3f, 1f), gadgetsPanel));
 		final ardash.lato.ui.MorePanel.Hero hero = new ardash.lato.ui.MorePanel.Hero() {
 			public com.badlogic.gdx.graphics.g2d.TextureRegion pose() {
 				final ardash.lato.meta.Garage g = gm.getGarage();
@@ -1586,7 +1595,8 @@ public class GameScreen implements Screen {
 				entries.toArray(new ardash.lato.ui.MorePanel.Entry[0]));
 
 		java.util.Collections.addAll(panels, morePanel, garagePanel, missionsPanel, collectionPanel, shopPanel,
-				dailyPanel, helpPanel, modesPanel, statsPanel, ranksPanel);
+				dailyPanel, helpPanel, modesPanel, statsPanel, ranksPanel,
+				prizeMachinePanel, petPanel, vehiclesPanel, gadgetsPanel);
 		layout(new HudLayout() {
 			public void apply(int w, int h) {
 				for (ardash.lato.ui.Panel p : panels)
@@ -1724,6 +1734,7 @@ public class GameScreen implements Screen {
 		}
 		if (riderAura != null)
 			riderAura.setLoadout(g.trailInUse(), g.orbMagnetFactor());
+			riderAura.setBoardIndex(g.selected(ardash.lato.meta.Garage.BOARD));
 	}
 
 	/** The golden board's scarf, and where the rider is on screen for the effects around him. */

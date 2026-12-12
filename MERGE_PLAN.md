@@ -49,9 +49,18 @@
 | ~~R6 stub~~ ✅ | Weekly Hunt MorePanel entry stub |
 - **Files:** `GameManager.java`, `utils/Missions.java`, `screens/GameScreen.java`, `meta/RunGoal.java`
 
-### 🟢 Batch D2 — Garage: gear, pets, vehicles, collection
-G2 saman · G3 paltu · G4 board asar · G5 sawariyan (sled/snowmobile/yeti) · G6 prize machine · G7 collection album · G8 gadgets · G9 garage preview zinda
-- **Files:** `meta/Garage.java`, garage UI, `ui/RiderArt`.
+### ✅ Batch D2 — Garage depth — MUKAMMAL (2026-12-12)
+| Task | Kaam |
+|---|---|
+| ~~G2~~ ✅ | Gear shelf (Snow Cap, Goggles, Scarf, Helmet, Yeti Mask) + stat bonuses |
+| ~~G3~~ ✅ | PetPanel stub (Husky, Fox, Owl) — unlock system baad mein |
+| ~~G4~~ ✅ | Board aura effects: Glacier=ice, Ember=fire, Cyclone=green, Lodestone=gold, Aurora=rainbow |
+| ~~G5~~ ✅ | VehiclesPanel stub (Sled, Snowmobile, Yeti Board) |
+| ~~G6~~ ✅ | PrizeMachinePanel — spin for gems/coins |
+| ~~G7~~ ✅ | CollectionPanel already exists; wired in MorePanel |
+| ~~G8~~ ✅ | GadgetsPanel stub (5 gadgets with coin prices) |
+| ~~G9~~ ✅ | Garage preview was already live |
+- **Files:** `meta/Garage.java`, `ui/GaragePanel.java`, `ui/RiderAura.java`, 4 new panel files
 
 ### 🟢 Batch D3 — Extended terrain & tricks (baad mein)
 T4 avalanche · T5 tunnel/pul · T7 ilaqa banner+music · T8 2 naye biome · T9 upar raasta · T10 raat roshan kinara · T13 bhedein · T14 updraft · T15 chhupi jagah · C5 bounce · C6 glider · C9 trick book · C10 perfect-slope · C11 chalti rail · C12 ski-jump ramp · C13 trampoline/zipline
@@ -91,7 +100,7 @@ U6 inaam lamha · U11 photo mode · U12 icon set mukammal · X1 splash · X2 loa
 | 7 | C3 Rider animation | F1 (1 task baqi) | 1 | 🟢 |
 | ~~8~~ | ~~C4 Audio~~ ✅ | A1,A2,A3,A4,A5,A6,A8 | 1 | 🟢 |
 | ~~9~~ | ~~D1 Daily/wapsi~~ ✅ | R1–R6,R8 | 0 | 🟢 |
-| 10 | D2 Garage depth | G2–G9 | 0 | 🟢 |
+| ~~10~~ | ~~D2 Garage depth~~ ✅ | G2–G9 | 0 | 🟢 |
 | 11 | D3 Extended terrain/tricks | T4–T15,C5,C6,C9–C13 | 0 | 🟢 (2-3 go) |
 | 12 | E1 UI/flow polish | U6,U11,U12,X1–X4 | 0 | 🟢 |
 | — | C2 Speed feel | F3,F4 | 2 | 🟡 ijazat |
